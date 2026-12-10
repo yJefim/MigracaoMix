@@ -152,3 +152,60 @@ export interface SampleResult {
   elapsed_ms: number;
   sql: string;
 }
+
+// ---------------------------------------------------------------- template (Fase 4)
+export interface TemplateLayout {
+  header_row: number;
+  description_row: number | null;
+  required_row: number | null;
+  example_row: number | null;
+  marker_row: number | null;
+  data_start_row: number;
+  label_column: number | null;
+  pattern: 'padrao_mix' | 'generico' | 'manual';
+}
+
+export interface VariableRules {
+  somente_digitos?: boolean;
+  comprimentos?: number[] | null;
+  tamanho_max?: number | null;
+  casas_decimais?: number | null;
+  minimo?: string | null;
+  valores?: string[] | null;
+  separador?: string | null;
+  unico?: boolean;
+}
+
+export interface TemplateVariable {
+  chave: string;
+  coluna: string;
+  cabecalho: string;
+  descricao: string | null;
+  tipo: 'texto' | 'numero' | 'inteiro' | 'logico' | 'lista' | 'data';
+  obrigatorio: boolean;
+  vazio_significa: string | null;
+  regras: VariableRules;
+  observacao: string | null;
+  exemplo: string | null;
+}
+
+export interface TemplateState {
+  file: { file_name: string; size: number; sha256: string; uploaded_at: string };
+  original_intact: boolean;
+  sheets: { name: string; columns: number; pattern: string }[];
+  sheet: {
+    name: string;
+    layout: TemplateLayout;
+    columns: number;
+    existing_data_rows: number;
+    data_validations: { type: string; formula: string; range: string }[];
+    merged_ranges: string[];
+    conditional_formats: number;
+    formulas: number;
+  };
+  profile: { perfil_id: string; nome: string; exato: boolean; diferencas: string[] } | null;
+  profile_notes: string[];
+  variables: TemplateVariable[];
+  unsupported_features: string[];
+  warnings: string[];
+}

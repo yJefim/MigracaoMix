@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api", tags=["sistema"])
 CAPABILITIES = {
     "conexao": {"available": True, "phase": 2},
     "explorador": {"available": True, "phase": 3},
-    "template": {"available": False, "phase": 4},
+    "template": {"available": True, "phase": 4},
     "mapeamento": {"available": False, "phase": 5},
     "processamento": {"available": False, "phase": 6},
     "resultado": {"available": False, "phase": 6},

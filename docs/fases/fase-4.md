@@ -1,0 +1,99 @@
+# Fase 4 — Importação e leitura do template Excel
+
+**Status:** entregue; primeiro template: **Mercadorias**.
+
+## Templates recebidos
+
+Os quatro templates seguem o mesmo padrão de importação:
+
+| Linha | Conteúdo |
+|---|---|
+| "COLUNA" na coluna A | nomes dos campos (B em diante) |
+| seguinte | descrição/regra de cada campo |
+| "OBRIGATÓRIO" (opcional) | SIM/NÃO |
+| "EXEMPLO" (opcional) | exemplo |
+| "Inseriar apartir desta linha…" | **primeira linha de dados** |
+
+| Template | Aba | Campos | Obrigatórios | Dados a partir da |
+|---|---|---|---|---|
+| Mercadorias | Mercadorias | 48 (B–AW) | não informado | linha 3 |
+| Clientes | Clientes e Fornecedores | 26 | 13 | linha 4 |
+| Contas a Pagar | Contas a Pagar | 22 | 4 | linha 5 |
+| Contas a Receber | Contas a Receber | 22 | 5 | linha 5 (sem linha de instrução) |
+
+No de Mercadorias, a validação de lista `Principal,Variação` já começa em `AW3`,
+confirmando que os dados entram na própria linha da instrução. A coluna A é só de
+rótulos e nunca recebe dados.
+
+## Variáveis de Mercadorias
+
+48 variáveis em `agent/app/perfis/mercadorias.json`, com tabela legível em
+[`docs/perfis/mercadorias.md`](../perfis/mercadorias.md). Cada variável tem chave
+única, tipo, obrigatoriedade, significado do vazio e regras (dígitos, tamanho, casas
+decimais, mínimo, valores permitidos, listas com `;`, unicidade).
+
+Os dois campos com cabeçalho repetido **"Cód. Adicional"** foram separados pela
+descrição: `cod_adicional_referencia` (AQ, pode repetir) e `cod_adicional` (AR, não
+pode repetir).
+
+O perfil é reconhecido automaticamente quando o template enviado tem os mesmos
+cabeçalhos nas mesmas colunas; diferenças pequenas (até 10%) são listadas. Templates
+sem perfil (como os outros três, por enquanto) recebem variáveis criadas a partir dos
+cabeçalhos, com a obrigatoriedade da linha OBRIGATÓRIO quando existir.
+
+A função `validar_valor` já confere um valor contra as regras da variável (erro ou
+aviso); será usada na prévia (Fase 5) e na geração (Fase 6).
+
+## O que foi desenvolvido
+
+### Agente
+| Arquivo | Função |
+|---|---|
+| `excel/storage.py` | Recebe o upload: valida extensão, assinatura ZIP, tamanho (20 MB), tamanho descompactado e taxa de compressão (proteção contra *zip bomb*), caminhos internos e macros. Grava o **original somente leitura** com SHA-256 e cria a cópia de trabalho |
+| `excel/inspector.py` | Detecta o layout (padrão de importação ou genérico), colunas, descrições, obrigatoriedade, exemplos, linhas já preenchidas, validações, mesclagens, formatação condicional, fórmulas. Examina o pacote para achar recursos que o openpyxl não preserva (imagens, gráficos, tabelas dinâmicas, validações estendidas…) |
+| `excel/service.py` | Template da sessão, escolha de aba, ajuste manual das linhas |
+| `perfis/modelo.py` | Modelo de perfil/variáveis, reconhecimento, variáveis genéricas, validação de valores |
+| `perfis/mercadorias.json` | As 48 variáveis de Mercadorias |
+| `sessions/manager.py` | Limpeza agora apaga também arquivos somente leitura (o Windows os protege) |
+
+Rotas: `POST/GET/DELETE /api/template`, `PUT /api/template/sheet`,
+`GET /api/template/profiles`.
+
+Dependências novas (todas com pacote para Windows 32 bits, conferido): `openpyxl`,
+`defusedxml`, `python-multipart`.
+
+### Interface — tela Template
+- Envio do `.xlsx`; selo **"original preservado"** (conferido pelo SHA-256).
+- Perfil reconhecido com as observações do perfil; aviso se não houver perfil.
+- Estrutura detectada (linhas de cabeçalho, descrição, obrigatório, exemplo, início
+  dos dados) com **ajuste manual** e "voltar ao automático".
+- Avisos de recursos não preservados e de linhas já preenchidas.
+- Tabela de variáveis com busca e filtros (todas, obrigatórias, com regras).
+- Dashboard mostra o template carregado.
+
+## Testes executados
+
+- **Agente: 168 testes** (1 pulado: banco real). Novos:
+  - Layout dos **4 templates reais**; detalhes de Mercadorias; exemplo de Contas a Pagar.
+  - Recursos não preservados detectados (imagem, gráfico, tabela dinâmica).
+  - Original byte a byte idêntico, somente leitura, cópia de trabalho separada.
+  - Arquivos recusados: extensão errada, vazio, não-Excel, com macros, *zip bomb*.
+  - Perfil Mercadorias: 48 variáveis únicas, reconhecimento exato, reconhecimento com
+    diferença, Clientes **não** reconhecido como Mercadorias, variáveis genéricas.
+  - 27 casos de validação de valores (EAN, NCM, CEST, preço, T/F, Principal/Variação,
+    CPF/CNPJ, listas com `;`…).
+  - API: upload, ajuste de linhas, arquivo inválido, remoção e nova importação apagam
+    a pasta do template (inclusive o original somente leitura).
+- **Interface: 11 testes** e build sem erros.
+- **Ponta a ponta no navegador** com o `TEMPLATE_MERCADORIAS.xlsx` real: upload,
+  reconhecimento, busca de variáveis, dashboard. Sem erros no console.
+
+## Limitações
+
+- Só Mercadorias tem perfil; Clientes e Contas usam variáveis genéricas até terem perfil.
+- A escrita na planilha (Fase 6) ainda não existe; o openpyxl não aplica sozinho o
+  estilo de coluna do template às células novas — isso será tratado na geração.
+
+## Pontos a confirmar
+
+Ver o fim de [`docs/perfis/mercadorias.md`](../perfis/mercadorias.md).

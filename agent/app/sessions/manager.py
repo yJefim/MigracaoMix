@@ -13,7 +13,9 @@ Recursos ligados à sessão (conexão Firebird, arquivos, jobs) são registrados
 from __future__ import annotations
 
 import logging
+import os
 import shutil
+import stat
 import threading
 import uuid
 from collections.abc import Callable
@@ -31,6 +33,23 @@ SESSION_DIR_PREFIX = "sessao-"
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def remove_tree(path: Path) -> None:
+    """Apaga uma pasta, inclusive arquivos somente leitura (o Windows os protege)."""
+
+    def _retry(func, target, _exc):
+        try:
+            os.chmod(target, stat.S_IREAD | stat.S_IWRITE)
+            func(target)
+        except OSError:
+            log.warning("Não foi possível remover %s", Path(target).name)
+
+    if path.exists():
+        shutil.rmtree(path, onexc=_retry) if _HAS_ONEXC else shutil.rmtree(path, onerror=_retry)
+
+
+_HAS_ONEXC = "onexc" in shutil.rmtree.__code__.co_varnames
 
 
 class Stage(str, Enum):
@@ -136,7 +155,7 @@ class SessionManager:
             active = self._current.temp_dir if self._current else None
             for entry in self.temp_root.iterdir():
                 if entry.is_dir() and entry.name.startswith(SESSION_DIR_PREFIX) and entry != active:
-                    shutil.rmtree(entry, ignore_errors=True)
+                    remove_tree(entry)
                     removed += 1
         if removed:
             log.info("%d pasta(s) de sessão órfã(s) removida(s)", removed)
@@ -150,5 +169,5 @@ class SessionManager:
                 log.exception("Falha ao executar finalizador da sessão %s", session.id[:8])
         session._finalizers.clear()
         session.extras.clear()
-        shutil.rmtree(session.temp_dir, ignore_errors=True)
+        remove_tree(session.temp_dir)
         log.info("Sessão %s encerrada (%s)", session.id[:8], motivo)

@@ -20,6 +20,10 @@
 | D14 | Estrutura do banco lida uma vez por conexão | Tabelas de sistema são pequenas; evita reler a cada clique. Botão "Atualizar estrutura" relê |
 | D15 | Contagem de registros só sob demanda | `COUNT(*)` percorre a tabela inteira; num banco de 7 GB pode levar minutos |
 | D16 | Seleção de tabelas guardada na sessão e descartada ao trocar de banco | Não misturar dados de bancos diferentes (seção 9 da especificação) |
+| D17 | Variáveis de cada template em **perfis JSON** (`agent/app/perfis/`), reconhecidos pelos cabeçalhos | Editáveis sem programar; sem dados de clientes; reaproveitados em toda importação |
+| D18 | Dados de Mercadorias a partir da **linha 3**; coluna A nunca recebe dados | A validação "Principal,Variação" do próprio template começa em AW3 |
+| D19 | Planilhas com macros recusadas | Risco de segurança e o openpyxl não as preserva |
+| D20 | Templates de exemplo versionados em `agent/tests/fixtures/templates` | São modelos vazios (sem dados de clientes) e garantem os testes |
 
 ## Decisões pendentes (premissas provisórias)
 
@@ -30,5 +34,6 @@ Enquanto não houver resposta, o desenvolvimento segue com as premissas abaixo.
 | P1 | Sistema operacional dos usuários | **Resolvida:** Windows 32 ou 64 bits, Firebird 2.5 x86 → D9 |
 | P2 | Bancos em uso por ERP/servidor ou arquivos avulsos? | Suportar os dois; cópia de trabalho quando o arquivo não estiver em uso |
 | P3 | Volume típico por planilha | Até ~200 mil linhas com openpyxl; acima disso, avaliar plano B |
-| P4 | Amostras reais (`.FDB` e templates) | **Banco recebido:** `SYSPDV_SRV.FDB` (SysPDV, 7,3 GB, ODS 11.2). Templates: necessários na Fase 4 |
+| P4 | Amostras reais (`.FDB` e templates) | **Recebidos:** `SYSPDV_SRV.FDB` e 4 templates (Mercadorias, Clientes, Contas a Pagar, Contas a Receber) |
+| P6 | Obrigatoriedade das colunas de Mercadorias | Só `descricao` até confirmação (ver `docs/perfis/mercadorias.md`) |
 | P5 | Interface servida pelo agente como caminho principal | **Resolvida** → D12 |

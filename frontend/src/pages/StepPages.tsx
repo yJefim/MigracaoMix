@@ -1,21 +1,8 @@
 /**
  * Telas das etapas ainda não implementadas. Cada fase substitui a sua tela pela
- * implementação real (Conexão e Explorador já têm arquivos próprios).
+ * implementação real (Conexão, Explorador e Template já têm arquivos próprios).
  */
 import { StepUnavailable } from '../components/StepUnavailable';
-
-export const TemplatePage = () => (
-  <StepUnavailable
-    step="template"
-    title="Template"
-    description="Planilha Excel modelo (.xlsx). O arquivo original nunca é alterado."
-    planned={[
-      'Carregar a planilha modelo',
-      'Ver abas, cabeçalhos e colunas',
-      'Avisar sobre recursos da planilha que podem não ser preservados',
-    ]}
-  />
-);
 
 export const MapeamentoPage = () => (
   <StepUnavailable

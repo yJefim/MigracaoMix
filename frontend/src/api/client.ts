@@ -18,6 +18,7 @@ import type {
   RelationDetail,
   RelationSummary,
   SampleResult,
+  TemplateState,
 } from '../types/api';
 
 export const AGENT_URL: string = (import.meta.env.VITE_AGENT_URL as string | undefined) ?? '';
@@ -40,7 +41,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = useAppStore.getState().token;
   const headers = new Headers(init.headers);
   if (token) headers.set('Authorization', `Bearer ${token}`);
-  if (init.body) headers.set('Content-Type', 'application/json');
+  // FormData (upload) define o próprio Content-Type com o separador das partes.
+  if (typeof init.body === 'string') headers.set('Content-Type', 'application/json');
 
   let response: Response;
   try {
@@ -98,6 +100,16 @@ export const api = {
   count: (name: string) =>
     request<{ count: number; elapsed_ms: number }>(`/api/schema/relations/${encodeURIComponent(name)}/count`),
   selection: () => request<{ tables: string[] }>('/api/schema/selection'),
+  // Template
+  template: () => request<{ template: TemplateState | null }>('/api/template'),
+  uploadTemplate: (file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return request<TemplateState>('/api/template', { method: 'POST', body: form });
+  },
+  chooseSheet: (body: { sheet: string; header_row?: number; data_start_row?: number }) =>
+    request<TemplateState>('/api/template/sheet', { method: 'PUT', body: JSON.stringify(body) }),
+  removeTemplate: () => request<{ removed: boolean }>('/api/template', { method: 'DELETE' }),
   setSelection: (tables: string[]) =>
     request<{ tables: string[] }>('/api/schema/selection', { method: 'PUT', body: JSON.stringify({ tables }) }),
 };

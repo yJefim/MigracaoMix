@@ -19,3 +19,6 @@ Thumbs.db
 *.gdb
 *.GDB
 *.xlsx
+
+# Templates de exemplo (sem dados de clientes) usados nos testes
+!agent/tests/fixtures/templates/*.xlsx

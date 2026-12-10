@@ -8,8 +8,8 @@ limitações e **pausa para validação** antes da próxima. O relatório de cad
 |---|---|---|
 | 1 | Estrutura inicial e interface | Entregue e aprovada |
 | 2 | Agente local e conexão real com Firebird 2.5 | Entregue |
-| 3 | Exploração de tabelas e campos | **Entregue — aguardando teste no banco real** |
-| 4 | Importação e leitura do template Excel | Pendente |
+| 3 | Exploração de tabelas e campos | Entregue |
+| 4 | Importação e leitura do template Excel | **Entregue — template Mercadorias** |
 | 5 | Mapeamento de campos e relacionamentos | Pendente |
 | 6 | Extração dos dados e geração da planilha | Pendente |
 | 7 | Limpeza de sessões, segurança e testes | Pendente |

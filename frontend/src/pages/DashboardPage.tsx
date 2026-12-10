@@ -3,6 +3,7 @@ import { IconPlus, IconX } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { STEPS } from '../app/steps';
 import { useConnectionStatus } from '../features/connection/hooks';
+import { useTemplate } from '../features/template/hooks';
 import { useAgentStatus, useCurrentSession, useEndSession, useNewSession } from '../features/session/hooks';
 import { formatBytes } from '../utils/format';
 
@@ -16,6 +17,7 @@ export function DashboardPage() {
   const endSession = useEndSession();
   const conn = useConnectionStatus();
   const db = conn.data?.connection;
+  const tpl = useTemplate(session.data?.id).data;
 
   const start = () => newSession.mutate(undefined, { onSuccess: () => navigate('/conexao') });
   const current = session.data;
@@ -89,7 +91,16 @@ export function DashboardPage() {
           <Text size="sm" c="dimmed">
             Template Excel
           </Text>
-          <Text mt="xs">Nenhum template carregado.</Text>
+          {tpl ? (
+            <Stack gap={4} mt="xs">
+              <Text fw={600}>{tpl.file.file_name}</Text>
+              <Text size="sm">
+                {tpl.profile ? `Perfil ${tpl.profile.nome}` : 'Sem perfil'} · {tpl.variables.length} variáveis
+              </Text>
+            </Stack>
+          ) : (
+            <Text mt="xs">Nenhum template carregado.</Text>
+          )}
         </Card>
       </SimpleGrid>
 

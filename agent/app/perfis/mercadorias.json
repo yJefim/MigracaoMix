@@ -1,0 +1,582 @@
+{
+  "id": "mercadorias",
+  "nome": "Mercadorias",
+  "versao": 1,
+  "aba": "Mercadorias",
+  "linha_cabecalho": 1,
+  "linha_inicio_dados": 3,
+  "coluna_rotulos": "A",
+  "observacoes": [
+    "Os dados começam na linha 3 (a linha com a instrução \"Inseriar apartir desta linha...\"); a coluna A é só de rótulos e não recebe dados.",
+    "Mercadorias com grade: uma linha \"Principal\" e linhas \"Variação\" com o mesmo Grupo da grade. Preço, custo e estoque somente nas variações.",
+    "O template não tem linha OBRIGATÓRIO; somente a descrição foi marcada como obrigatória até confirmação.",
+    "Códigos (EAN, NCM, CEST, CST, CPF/CNPJ) devem ser gravados como texto para preservar zeros à esquerda."
+  ],
+  "variaveis": [
+    {
+      "chave": "codigo",
+      "coluna": "B",
+      "cabecalho": "codigo",
+      "descricao": "codigo",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "observacao": "Código interno da mercadoria no sistema de origem."
+    },
+    {
+      "chave": "descricao",
+      "coluna": "C",
+      "cabecalho": "descrição",
+      "descricao": "Descrição completa da mercadoria (o sistema vai organizar automaticamente as mercadorias principais e as variações)",
+      "tipo": "texto",
+      "obrigatorio": true,
+      "observacao": "O sistema de destino organiza mercadorias principais e variações a partir da descrição."
+    },
+    {
+      "chave": "gtin_ean",
+      "coluna": "D",
+      "cabecalho": "gtin/ean",
+      "descricao": "Código de barras com 8,13 ou 14 digitos",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "regras": {
+        "somente_digitos": true,
+        "comprimentos": [
+          8,
+          13,
+          14
+        ]
+      },
+      "observacao": "Gravar como texto para não perder zeros à esquerda."
+    },
+    {
+      "chave": "embalagem",
+      "coluna": "E",
+      "cabecalho": "embalagem",
+      "descricao": "Sigla da embalagem com até 6 letras",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "regras": {
+        "tamanho_max": 6
+      },
+      "observacao": "Sigla da unidade, ex.: UN, KG, CX."
+    },
+    {
+      "chave": "ncm",
+      "coluna": "F",
+      "cabecalho": "ncm",
+      "descricao": "NCM (8 digitos)",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "regras": {
+        "somente_digitos": true,
+        "comprimentos": [
+          8
+        ]
+      }
+    },
+    {
+      "chave": "cest",
+      "coluna": "G",
+      "cabecalho": "cest",
+      "descricao": "CEST(7 digitos)",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "regras": {
+        "somente_digitos": true,
+        "comprimentos": [
+          7
+        ]
+      }
+    },
+    {
+      "chave": "preco",
+      "coluna": "H",
+      "cabecalho": "preço",
+      "descricao": "Preço com 2 casas decimais",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "regras": {
+        "casas_decimais": 2,
+        "minimo": "0"
+      },
+      "observacao": "Em mercadorias com grade, só nas linhas de variação."
+    },
+    {
+      "chave": "cst",
+      "coluna": "I",
+      "cabecalho": "cst",
+      "descricao": "CST com 2 digitos",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "regras": {
+        "somente_digitos": true,
+        "comprimentos": [
+          2
+        ]
+      },
+      "observacao": "CST do ICMS com 2 dígitos (zeros à esquerda)."
+    },
+    {
+      "chave": "solicitar_balanca",
+      "coluna": "J",
+      "cabecalho": "Solicitar Balança",
+      "descricao": "T = Sim ou F=Não",
+      "tipo": "logico",
+      "obrigatorio": false,
+      "regras": {
+        "valores": [
+          "T",
+          "F"
+        ]
+      },
+      "observacao": "T = Sim, F = Não."
+    },
+    {
+      "chave": "exportar_balanca",
+      "coluna": "K",
+      "cabecalho": "Exportar p/ Balança",
+      "descricao": "T = Sim ou F=Não",
+      "tipo": "logico",
+      "obrigatorio": false,
+      "regras": {
+        "valores": [
+          "T",
+          "F"
+        ]
+      },
+      "observacao": "T = Sim, F = Não."
+    },
+    {
+      "chave": "custo_unitario",
+      "coluna": "L",
+      "cabecalho": "custo unitário",
+      "descricao": "Custo com 2 casas decimais",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "regras": {
+        "casas_decimais": 2,
+        "minimo": "0"
+      },
+      "observacao": "Em mercadorias com grade, só nas linhas de variação."
+    },
+    {
+      "chave": "estoque",
+      "coluna": "M",
+      "cabecalho": "estoque",
+      "descricao": "Quantidade de estoque com até 3 casas decimais",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "regras": {
+        "casas_decimais": 3
+      },
+      "observacao": "Em mercadorias com grade, só nas linhas de variação."
+    },
+    {
+      "chave": "referencia",
+      "coluna": "N",
+      "cabecalho": "referência",
+      "descricao": "Código referência",
+      "tipo": "texto",
+      "obrigatorio": false
+    },
+    {
+      "chave": "secao",
+      "coluna": "O",
+      "cabecalho": "seção",
+      "descricao": "Seção de mercadorias, deixe vazio para usar a seção GERAL",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "vazio_significa": "seção GERAL"
+    },
+    {
+      "chave": "grupo",
+      "coluna": "P",
+      "cabecalho": "grupo",
+      "descricao": "Grupo de Mercadorias, deixe vazio para usar o grupo GERAL",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "vazio_significa": "grupo GERAL"
+    },
+    {
+      "chave": "subgrupo",
+      "coluna": "Q",
+      "cabecalho": "subgrupo",
+      "descricao": "Subgrupo de Mercadorias, deixe vazio para usar o subgrupo GERAL",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "vazio_significa": "subgrupo GERAL"
+    },
+    {
+      "chave": "marca",
+      "coluna": "R",
+      "cabecalho": "marca",
+      "descricao": "Marca da mercadoria importada, deixe vazio para \"Nenhum\"",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "vazio_significa": "marca \"Nenhum\""
+    },
+    {
+      "chave": "peso",
+      "coluna": "S",
+      "cabecalho": "peso",
+      "descricao": "Peso da mercadoria, deixar vazio caso não tenha",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "vazio_significa": "sem peso",
+      "regras": {
+        "minimo": "0"
+      }
+    },
+    {
+      "chave": "altura",
+      "coluna": "T",
+      "cabecalho": "altura",
+      "descricao": "Altura da mercadoria, deixar vazio caso não tenha",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "vazio_significa": "sem altura",
+      "regras": {
+        "minimo": "0"
+      }
+    },
+    {
+      "chave": "largura",
+      "coluna": "U",
+      "cabecalho": "largura",
+      "descricao": "Largura da mercadoria, deixar vazio caso não tenha",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "vazio_significa": "sem largura",
+      "regras": {
+        "minimo": "0"
+      }
+    },
+    {
+      "chave": "comprimento",
+      "coluna": "V",
+      "cabecalho": "comprimento",
+      "descricao": "Comprimento da mercadoria, deixar vazio caso não tenha",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "vazio_significa": "sem comprimento",
+      "regras": {
+        "minimo": "0"
+      }
+    },
+    {
+      "chave": "dias_validade",
+      "coluna": "W",
+      "cabecalho": "dias de validade",
+      "descricao": "Dias até a mercadoria alcançar o prazo de validade",
+      "tipo": "inteiro",
+      "obrigatorio": false,
+      "regras": {
+        "minimo": "0"
+      }
+    },
+    {
+      "chave": "cst_pis_cofins",
+      "coluna": "X",
+      "cabecalho": "CST PIS/COFINS",
+      "descricao": "CST PIS/COFINS com 2 digitos",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "regras": {
+        "somente_digitos": true,
+        "comprimentos": [
+          2
+        ]
+      }
+    },
+    {
+      "chave": "cst_ipi",
+      "coluna": "Y",
+      "cabecalho": "CST IPI",
+      "descricao": "CST IPI com 2 digitos",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "regras": {
+        "somente_digitos": true,
+        "comprimentos": [
+          2
+        ]
+      }
+    },
+    {
+      "chave": "enquadramento_ipi",
+      "coluna": "Z",
+      "cabecalho": "EnquadramentoIpi",
+      "descricao": "Enquadramento IPI com 5 digitos",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "regras": {
+        "somente_digitos": true,
+        "comprimentos": [
+          5
+        ]
+      }
+    },
+    {
+      "chave": "tipo_mercadoria",
+      "coluna": "AA",
+      "cabecalho": "Tipo",
+      "descricao": "Tipo da mercadoria com duas casas decimais, 0 (Mercadoria para revenda) por padrão se não informado",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "vazio_significa": "0 (mercadoria para revenda)",
+      "regras": {
+        "somente_digitos": true,
+        "comprimentos": [
+          2
+        ]
+      },
+      "observacao": "A descrição diz \"duas casas decimais\"; interpretado como código de 2 dígitos (00 a 99) — confirmar."
+    },
+    {
+      "chave": "origem",
+      "coluna": "AB",
+      "cabecalho": "Origem",
+      "descricao": "Origem da mercadoria com uma casa decimal, por padrão 0 (Nacional) se não informado",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "vazio_significa": "0 (nacional)",
+      "regras": {
+        "somente_digitos": true,
+        "comprimentos": [
+          1
+        ]
+      },
+      "observacao": "A descrição diz \"uma casa decimal\"; interpretado como código de 1 dígito (0 a 8) — confirmar."
+    },
+    {
+      "chave": "perc_ipi",
+      "coluna": "AC",
+      "cabecalho": "% IPI",
+      "descricao": "Percentual de IPI",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "regras": {
+        "minimo": "0"
+      }
+    },
+    {
+      "chave": "perc_pis",
+      "coluna": "AD",
+      "cabecalho": "% PIS",
+      "descricao": "Percentual de PIS",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "regras": {
+        "minimo": "0"
+      }
+    },
+    {
+      "chave": "perc_cofins",
+      "coluna": "AE",
+      "cabecalho": "% COFINS",
+      "descricao": "Percentual COFINS",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "regras": {
+        "minimo": "0"
+      }
+    },
+    {
+      "chave": "descricao_adicional",
+      "coluna": "AF",
+      "cabecalho": "Descrição Adicional",
+      "descricao": "Descrição Adicional",
+      "tipo": "texto",
+      "obrigatorio": false
+    },
+    {
+      "chave": "beneficio_fiscal",
+      "coluna": "AG",
+      "cabecalho": "Benef. Fiscal",
+      "descricao": "Benef. Fiscal",
+      "tipo": "texto",
+      "obrigatorio": false
+    },
+    {
+      "chave": "observacoes",
+      "coluna": "AH",
+      "cabecalho": "Observações",
+      "descricao": "Observações",
+      "tipo": "texto",
+      "obrigatorio": false
+    },
+    {
+      "chave": "estoque_minimo",
+      "coluna": "AI",
+      "cabecalho": "Estoque Mínimo",
+      "descricao": "Quantidade de estoque mínimo de até 3 casas decimais",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "regras": {
+        "casas_decimais": 3,
+        "minimo": "0"
+      }
+    },
+    {
+      "chave": "estoque_maximo",
+      "coluna": "AJ",
+      "cabecalho": "Estoque Máximo",
+      "descricao": "Quantidade de estoque máximo de até 3 casas decimais",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "regras": {
+        "casas_decimais": 3,
+        "minimo": "0"
+      }
+    },
+    {
+      "chave": "perc_reducao_icms",
+      "coluna": "AK",
+      "cabecalho": "% Redução de ICMS",
+      "descricao": "Percentual de Redução de ICMS com até 4 casas decimais (Perfil Tributário Estadual)",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "regras": {
+        "casas_decimais": 4,
+        "minimo": "0"
+      },
+      "observacao": "Perfil tributário estadual."
+    },
+    {
+      "chave": "perc_icms",
+      "coluna": "AL",
+      "cabecalho": "% ICMS",
+      "descricao": "Percentual de ICMS com até 2 casas decimais (Perfil Tributário Estadual)",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "regras": {
+        "casas_decimais": 2,
+        "minimo": "0"
+      },
+      "observacao": "Perfil tributário estadual."
+    },
+    {
+      "chave": "nat_receita_pis_cofins",
+      "coluna": "AM",
+      "cabecalho": "Nat. Receita PIS/COFINS",
+      "descricao": "Código de natureza receita PIS/COFINS (Perfil Tributário Federal)",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "observacao": "Perfil tributário federal."
+    },
+    {
+      "chave": "cnpj_cpf_fornecedor",
+      "coluna": "AN",
+      "cabecalho": "CNPJ/CPF fornecedor",
+      "descricao": "CNPJ/CPF Do fonecedor. Se não existir deixar vazio.",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "regras": {
+        "somente_digitos": true,
+        "comprimentos": [
+          11,
+          14
+        ]
+      },
+      "observacao": "Somente dígitos: CPF (11) ou CNPJ (14)."
+    },
+    {
+      "chave": "class_trib_cbs_ibs",
+      "coluna": "AO",
+      "cabecalho": "Class Trib (CBS/IBS)",
+      "descricao": "Classificação tributária (cClassTrib CBS/IBS)",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "observacao": "cClassTrib da reforma tributária (CBS/IBS)."
+    },
+    {
+      "chave": "class_trib_is",
+      "coluna": "AP",
+      "cabecalho": "Class Trib (IS)",
+      "descricao": "Classificação Tributária (cClassTrib IS)",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "observacao": "cClassTrib do Imposto Seletivo."
+    },
+    {
+      "chave": "cod_adicional_referencia",
+      "coluna": "AQ",
+      "cabecalho": "Cód. Adicional",
+      "descricao": "Código Adicional Referência (separar por ; cada codigo) OBS.: ESTE CÓDIGO PODE SE REPETIR EM QUALQUER MERCADORIA",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "regras": {
+        "separador": ";"
+      },
+      "observacao": "Pode se repetir entre mercadorias. Os dois campos AQ e AR têm o cabeçalho \"Cód. Adicional\"; foram diferenciados pela descrição."
+    },
+    {
+      "chave": "cod_adicional",
+      "coluna": "AR",
+      "cabecalho": "Cód. Adicional",
+      "descricao": "Código Adicional (separar por ; cada codigo) OBS.: ESTE CÓDIGO NÃO PODE SE REPETIR EM NENHUMA MERCADORIA",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "regras": {
+        "separador": ";",
+        "unico": true
+      },
+      "observacao": "NÃO pode se repetir em nenhuma mercadoria."
+    },
+    {
+      "chave": "perc_icms_st",
+      "coluna": "AS",
+      "cabecalho": "% ICMS ST",
+      "descricao": "Percentual de ICMS ST com até 2 casas decimais (Perfil Tributário Estadual)",
+      "tipo": "numero",
+      "obrigatorio": false,
+      "regras": {
+        "casas_decimais": 2,
+        "minimo": "0"
+      },
+      "observacao": "Perfil tributário estadual."
+    },
+    {
+      "chave": "localizacao",
+      "coluna": "AT",
+      "cabecalho": "Localização",
+      "descricao": "Localização da Mercadoria",
+      "tipo": "texto",
+      "obrigatorio": false
+    },
+    {
+      "chave": "anvisa",
+      "coluna": "AU",
+      "cabecalho": "anvisa",
+      "descricao": "Código de registro da mercadoria na ANVISA",
+      "tipo": "texto",
+      "obrigatorio": false
+    },
+    {
+      "chave": "grupo_grade",
+      "coluna": "AV",
+      "cabecalho": "Grupo da grade",
+      "descricao": "Mesmo grupo para a principal e suas variações. Vazio para mercadoria comum.",
+      "tipo": "texto",
+      "obrigatorio": false,
+      "vazio_significa": "mercadoria comum (sem grade)",
+      "observacao": "Mesmo valor para a principal e suas variações."
+    },
+    {
+      "chave": "tipo_linha",
+      "coluna": "AW",
+      "cabecalho": "Tipo da linha",
+      "descricao": "Principal ou Variação. Preço, custo e estoque somente nas variações.",
+      "tipo": "lista",
+      "obrigatorio": false,
+      "vazio_significa": "mercadoria comum",
+      "regras": {
+        "valores": [
+          "Principal",
+          "Variação"
+        ]
+      },
+      "observacao": "Lista de validação já existente no template (AW3:AW1000)."
+    }
+  ]
+}

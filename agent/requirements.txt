@@ -3,3 +3,6 @@ uvicorn>=0.30  # sem [standard]: os extras não têm pacotes para Windows 32 bit
 pydantic>=2.7
 pydantic-settings>=2.3
 fdb>=2.0.2  # driver Firebird 2.x (somente leitura no agente)
+openpyxl>=3.1  # leitura/escrita dos templates Excel
+defusedxml>=0.7  # openpyxl usa automaticamente para ler XML com segurança
+python-multipart>=0.0.9  # upload do template
