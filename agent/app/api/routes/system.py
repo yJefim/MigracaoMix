@@ -14,7 +14,7 @@ router = APIRouter(prefix="/api", tags=["sistema"])
 # Etapas do fluxo e a fase em que cada uma passa a funcionar.
 CAPABILITIES = {
     "conexao": {"available": True, "phase": 2},
-    "explorador": {"available": False, "phase": 3},
+    "explorador": {"available": True, "phase": 3},
     "template": {"available": False, "phase": 4},
     "mapeamento": {"available": False, "phase": 5},
     "processamento": {"available": False, "phase": 6},

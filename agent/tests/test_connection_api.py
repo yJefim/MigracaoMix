@@ -139,34 +139,6 @@ def test_nova_importacao_fecha_conexao(api, fb, banco):
     assert api.get("/api/connection").json()["connection"] is None
 
 
-def test_verificacao_de_integridade(api, banco):
-    api.post("/api/sessions")
-    r = api.post("/api/connection/integrity", json={"database": str(banco)})
-    assert r.status_code == 200
-    session = api.app.state.sessions.current()
-    check = session.extras["integrity"]
-    check.wait(5)
-    assert check.state.value == "inicial_pronto"
-
-    api.post("/api/connection", json=body(banco))
-    api.delete("/api/connection")
-    check.wait(5)
-    assert api.get("/api/connection").json()["integrity"]["state"] == "inalterado"
-
-
-def test_integridade_detecta_alteracao(api, banco):
-    api.post("/api/sessions")
-    api.post("/api/connection/integrity", json={"database": str(banco)})
-    check = api.app.state.sessions.current().extras["integrity"]
-    check.wait(5)
-    api.post("/api/connection", json=body(banco))
-    with open(banco, "ab") as fh:
-        fh.write(b"alterado")
-    api.delete("/api/connection")
-    check.wait(5)
-    assert check.state.value == "alterado"
-
-
 def test_status_informa_biblioteca_cliente(api):
     data = api.get("/api/status").json()
     assert data["capabilities"]["conexao"]["available"] is True

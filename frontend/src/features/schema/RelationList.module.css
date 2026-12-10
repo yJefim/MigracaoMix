@@ -1,0 +1,17 @@
+.row {
+  padding: 4px 6px;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.row:hover {
+  background: var(--mantine-color-gray-0);
+}
+
+.row[data-active] {
+  background: var(--mantine-color-indigo-0);
+}
+
+.button {
+  flex: 1;
+  min-width: 0;
+}

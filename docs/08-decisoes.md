@@ -16,7 +16,10 @@
 | D10 | `uvicorn` sem extras `[standard]` | Os extras não têm pacotes para Windows 32 bits |
 | D11 | Conexão direta com as quatro camadas como padrão (sem cópia de trabalho) | O banco do primeiro projeto tem 7,3 GB; a cópia fica para uma fase posterior, se necessária |
 | D12 | Interface servida pelo agente, que abre o navegador já pareado | O usuário não digita código; o navegador não bloqueia o acesso |
-| D13 | Verificação de integridade (SHA-256) opcional | Útil só quando nenhum outro sistema usa o banco; em 7 GB leva minutos |
+| D13 | ~~Verificação de integridade (SHA-256)~~ **retirada na Fase 3** | Toda conexão Firebird, mesmo somente leitura, atualiza contadores de transação no cabeçalho; o hash sempre acusaria mudança sem que dados tivessem mudado |
+| D14 | Estrutura do banco lida uma vez por conexão | Tabelas de sistema são pequenas; evita reler a cada clique. Botão "Atualizar estrutura" relê |
+| D15 | Contagem de registros só sob demanda | `COUNT(*)` percorre a tabela inteira; num banco de 7 GB pode levar minutos |
+| D16 | Seleção de tabelas guardada na sessão e descartada ao trocar de banco | Não misturar dados de bancos diferentes (seção 9 da especificação) |
 
 ## Decisões pendentes (premissas provisórias)
 

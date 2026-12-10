@@ -97,17 +97,9 @@ def connect(body: ConnectBody, session: Session = Depends(current_session), fb: 
 def connection_status(sessions: SessionManager = Depends(get_sessions), fb: FirebirdService = Depends(get_firebird)) -> dict:
     s = sessions.current()
     active = fb.active(s) if s else None
-    return {
-        "connection": active.public() if active else None,
-        "integrity": fb.integrity(s) if s else None,
-    }
+    return {"connection": active.public() if active else None}
 
 
 @router.delete("")
 def disconnect(session: Session = Depends(current_session), fb: FirebirdService = Depends(get_firebird)) -> dict:
     return {"disconnected": fb.disconnect(session)}
-
-
-@router.post("/integrity")
-def start_integrity(body: PathBody, session: Session = Depends(current_session), fb: FirebirdService = Depends(get_firebird)) -> dict:
-    return _handle(fb.start_integrity, session, body.database)

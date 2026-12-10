@@ -18,14 +18,13 @@ from pathlib import Path
 from app.firebird import ods
 from app.firebird.client_library import ClientLibrary, locate
 from app.firebird.driver import ConnectionParams, FdbDriver, FirebirdDriver, FirebirdError, ReadOnlyConnection
-from app.firebird.integrity import IntegrityCheck
+from app.firebird.metadata import Schema, read_schema
 from app.sessions.manager import Session, Stage
 
 log = logging.getLogger(__name__)
 
 ALLOWED_SUFFIXES = {".fdb", ".gdb"}
 EXTRA_CONNECTION = "firebird"
-EXTRA_INTEGRITY = "integrity"
 
 
 class ConnectionInputError(ValueError):
@@ -44,6 +43,13 @@ class ActiveConnection:
     charset: str | None
     host: str | None
     connected_at: datetime
+    schema: Schema | None = None
+
+    def get_schema(self, refresh: bool = False) -> Schema:
+        """Estrutura do banco, lida uma vez por conexão (ou quando pedido)."""
+        if self.schema is None or refresh:
+            self.schema = read_schema(self.conn)
+        return self.schema
 
     def public(self) -> dict:
         st = self.database.stat() if self.database.exists() else None
@@ -164,10 +170,6 @@ class FirebirdService:
             conn.close()
 
     def connect(self, session: Session, **kwargs) -> dict:
-        integrity: IntegrityCheck | None = session.extras.get(EXTRA_INTEGRITY)
-        if integrity and integrity.running:
-            raise ConnectionConflict("Aguarde o fim da verificação de integridade antes de conectar.")
-
         params = self._params(**kwargs)
         self.disconnect(session)  # trocar de banco fecha o anterior
         conn = self.driver.connect(params)
@@ -192,42 +194,16 @@ class FirebirdService:
         if not active:
             return False
         active.conn.close()
+        # Nada escolhido em um banco pode valer para outro.
+        session.extras.pop("selected_tables", None)
         session.stage = Stage.CONEXAO
         log.info("Desconectado de %s", active.database.name)
-        integrity: IntegrityCheck | None = session.extras.get(EXTRA_INTEGRITY)
-        if integrity and integrity.path == active.database and integrity.baseline:
-            integrity.start_final()
         return True
 
     def active(self, session: Session) -> ActiveConnection | None:
         return session.extras.get(EXTRA_CONNECTION)
 
-    # ------------------------------------------------------------------ integridade
-    def start_integrity(self, session: Session, database: str) -> dict:
-        path = validate_database_path(database)
-        if self.active(session):
-            raise ConnectionConflict("Desconecte o banco antes de iniciar a verificação de integridade.")
-        current: IntegrityCheck | None = session.extras.get(EXTRA_INTEGRITY)
-        if current and current.running:
-            raise ConnectionConflict("Já existe uma verificação em andamento.")
-        check = IntegrityCheck(path)
-        session.extras[EXTRA_INTEGRITY] = check
-        if not session.extras.get("_fb_finalizer"):
-            session.add_finalizer(lambda: self._cleanup(session))
-            session.extras["_fb_finalizer"] = True
-        check.start_baseline()
-        return check.public()
-
-    def integrity(self, session: Session) -> dict | None:
-        check: IntegrityCheck | None = session.extras.get(EXTRA_INTEGRITY)
-        if not check:
-            return None
-        return {"database": str(check.path), **check.public()}
-
     def _cleanup(self, session: Session) -> None:
         active: ActiveConnection | None = session.extras.pop(EXTRA_CONNECTION, None)
         if active:
             active.conn.close()
-        check: IntegrityCheck | None = session.extras.pop(EXTRA_INTEGRITY, None)
-        if check:
-            check.cancel()

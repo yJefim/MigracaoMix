@@ -1,21 +1,8 @@
 /**
  * Telas das etapas ainda não implementadas. Cada fase substitui a sua tela pela
- * implementação real (a Conexão já está em ConexaoPage.tsx).
+ * implementação real (Conexão e Explorador já têm arquivos próprios).
  */
 import { StepUnavailable } from '../components/StepUnavailable';
-
-export const ExploradorPage = () => (
-  <StepUnavailable
-    step="explorador"
-    title="Explorador"
-    description="Estrutura do banco conectado."
-    planned={[
-      'Listar tabelas e views',
-      'Ver colunas, tipos, chaves primárias e estrangeiras',
-      'Ver amostra de registros para conferir acentuação',
-    ]}
-  />
-);
 
 export const TemplatePage = () => (
   <StepUnavailable

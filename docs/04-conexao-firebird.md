@@ -45,6 +45,11 @@ original antes e depois** da sessão e alerta se houver diferença.
 
 Bancos muito grandes ou em uso por servidor usam conexão direta com as quatro camadas.
 
+> **Importante (constatado na Fase 3):** mesmo somente leitura, toda conexão faz o
+> Firebird gravar no cabeçalho do arquivo o número da próxima transação e da conexão.
+> Nenhum dado muda, mas a data de modificação e o hash do arquivo mudam. Por isso a
+> conferência por hash foi retirada; ela só faz sentido com a cópia de trabalho.
+
 ## 4.4 Verificações antes de conectar
 
 - **Versão do arquivo (ODS):** lida do cabeçalho do `.FDB`. Arquivos de Firebird 3+

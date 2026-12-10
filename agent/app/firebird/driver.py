@@ -126,6 +126,26 @@ def translate_error(exc: Exception, params: ConnectionParams) -> FirebirdError:
     return FirebirdError(msg, gdscode)
 
 
+def translate_query_error(exc: Exception) -> FirebirdError:
+    """Erros durante consultas (a conexão já está aberta)."""
+    args = getattr(exc, "args", ())
+    text = (str(args[0]) if args else str(exc)).lower()
+    gdscode = _gdscode(exc)
+    if "transliterate" in text or "malformed string" in text:
+        msg = (
+            "Alguns caracteres não puderam ser convertidos pelo charset da conexão. "
+            "Reconecte escolhendo outro charset (em bancos brasileiros, normalmente WIN1252)."
+        )
+    elif "lock conflict" in text or "deadlock" in text:
+        msg = "Registro bloqueado por outra transação. Tente novamente."
+    elif "connection shutdown" in text or "connection lost" in text or "network" in text:
+        msg = "A conexão com o Firebird foi perdida. Conecte novamente."
+    else:
+        msg = "Falha ao ler os dados do Firebird."
+    log.warning("Erro em consulta Firebird (gdscode=%s)", gdscode)
+    return FirebirdError(msg, gdscode)
+
+
 class _FdbConnection:
     def __init__(self, con: Any, info: ConnectionInfo) -> None:
         self._con = con
@@ -141,6 +161,10 @@ class _FdbConnection:
                 columns = [d[0] for d in (cur.description or [])]
                 rows = cur.fetchmany(max_rows) if max_rows else cur.fetchall()
                 return columns, [tuple(r) for r in rows]
+            except FirebirdError:
+                raise
+            except Exception as exc:  # noqa: BLE001
+                raise translate_query_error(exc) from None
             finally:
                 cur.close()
                 self._end_transaction()
@@ -153,6 +177,10 @@ class _FdbConnection:
                 cur.execute(sql, tuple(params))
                 while batch := cur.fetchmany(batch_size):
                     yield [tuple(r) for r in batch]
+            except (FirebirdError, GeneratorExit):
+                raise
+            except Exception as exc:  # noqa: BLE001
+                raise translate_query_error(exc) from None
             finally:
                 cur.close()
                 self._end_transaction()

@@ -15,3 +15,4 @@
 | 11 | Joins 1:N duplicando registros | Alto — dados errados | Tabela principal define a granularidade; comparação de contagens; regras para 1:N |
 | 12 | `COUNT(*)` lento em tabelas grandes | Baixo | Contagem opcional, com tempo limite e cancelamento |
 | 13 | Testes exigem bancos e templates reais | Médio | Amostras reais ou anonimizadas; dados fictícios só em testes automatizados, nunca no produto |
+| 14 | Toda conexão atualiza contadores de transação no cabeçalho do `.FDB` (comportamento do Firebird) | Baixo — nenhum dado muda, mas a data do arquivo muda | Documentado; para garantia byte a byte, cópia de trabalho |

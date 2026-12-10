@@ -67,28 +67,8 @@ export interface ActiveConnection {
   info: ConnectionInfo;
 }
 
-export type IntegrityStateName =
-  | 'inativa'
-  | 'calculando_inicial'
-  | 'inicial_pronto'
-  | 'calculando_final'
-  | 'inalterado'
-  | 'alterado'
-  | 'cancelada'
-  | 'erro';
-
-export interface IntegrityStatus {
-  database: string;
-  state: IntegrityStateName;
-  progress: number;
-  baseline: string | null;
-  final: string | null;
-  error: string | null;
-}
-
 export interface ConnectionStatus {
   connection: ActiveConnection | null;
-  integrity: IntegrityStatus | null;
 }
 
 export interface ConnectRequest {
@@ -104,4 +84,71 @@ export interface ImportSession {
   created_at: string;
   last_activity: string;
   stage: StepKey;
+}
+
+// ---------------------------------------------------------------- explorador (Fase 3)
+export type RelationKind = 'tabela' | 'view' | 'externa' | 'virtual' | 'temporaria';
+
+export interface RelationSummary {
+  name: string;
+  kind: RelationKind;
+  description: string | null;
+  columns: number;
+  has_primary_key: boolean;
+  foreign_keys: number;
+  referenced_by: number;
+}
+
+export interface ColumnInfo {
+  name: string;
+  position: number;
+  type: string;
+  category: string;
+  nullable: boolean;
+  domain: string | null;
+  computed: boolean;
+  description: string | null;
+  scale: number;
+  primary_key: boolean;
+  foreign_key: boolean;
+}
+
+export interface ForeignKeyInfo {
+  name: string;
+  table: string;
+  columns: string[];
+  ref_table: string;
+  ref_columns: string[];
+  on_update: string;
+  on_delete: string;
+}
+
+export interface IndexInfo {
+  name: string;
+  columns: string[];
+  unique: boolean;
+  descending: boolean;
+  active: boolean;
+}
+
+export interface RelationDetail {
+  name: string;
+  kind: RelationKind;
+  description: string | null;
+  primary_key: string[];
+  unique_keys: string[][];
+  columns: ColumnInfo[];
+  foreign_keys: ForeignKeyInfo[];
+  referenced_by: ForeignKeyInfo[];
+  indexes: IndexInfo[];
+}
+
+export type CellValue = string | number | boolean | null;
+
+export interface SampleResult {
+  columns: string[];
+  rows: CellValue[][];
+  limit: number;
+  elapsed_ms: number;
+  sql: string;
 }

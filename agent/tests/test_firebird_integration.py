@@ -16,33 +16,16 @@ from pathlib import Path
 
 import pytest
 
-from app.core.config import Settings
-from app.firebird.client_library import locate
 from app.firebird.driver import ConnectionParams, FdbDriver, FirebirdError
 from app.firebird.sql_guard import UnsafeSQLError
+from tests.fb_helpers import CLIENT, TOTAL_CLIENTES, create_test_db
 
-CLIENT = locate(None, Settings().firebird_vendor_dir)
 pytestmark = pytest.mark.skipif(not CLIENT.ok, reason="fbclient não disponível neste ambiente")
 
 
 @pytest.fixture(scope="module")
 def banco_teste(tmp_path_factory) -> Path:
-    import fdb
-
-    path = tmp_path_factory.mktemp("fb") / "teste.fdb"
-    con = fdb.create_database(
-        f"CREATE DATABASE '{path}' USER 'SYSDBA' PASSWORD 'masterkey' DEFAULT CHARACTER SET WIN1252",
-        fb_library_name=str(CLIENT.path),
-        charset="WIN1252",
-    )
-    cur = con.cursor()
-    cur.execute("CREATE TABLE CLIENTES (ID INTEGER NOT NULL PRIMARY KEY, NOME VARCHAR(60))")
-    cur.execute("CREATE GENERATOR G_TESTE")
-    con.commit()
-    cur.executemany("INSERT INTO CLIENTES VALUES (?, ?)", [(i, f"Cliente {i} ação") for i in range(1, 2501)])
-    con.commit()
-    con.close()
-    return path
+    return create_test_db(tmp_path_factory.mktemp("fb") / "teste.fdb")
 
 
 @pytest.fixture
@@ -57,7 +40,7 @@ def conexao(banco_teste):
 def test_informacoes_da_conexao(conexao):
     info = conexao.info
     assert info.database_charset == "WIN1252"
-    assert info.user_tables == 1
+    assert (info.user_tables, info.user_views) == (5, 1)
     assert info.no_gc and info.read_only_transaction
 
 
@@ -69,7 +52,7 @@ def test_leitura_com_acentuacao(conexao):
 
 def test_leitura_em_lotes(conexao):
     total = sum(len(b) for b in conexao.iter_select('SELECT "ID" FROM "CLIENTES"', batch_size=1000))
-    assert total == 2500
+    assert total == TOTAL_CLIENTES
 
 
 def test_transacao_rejeita_escrita_no_proprio_firebird(conexao):

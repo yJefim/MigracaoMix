@@ -7,8 +7,8 @@ limitações e **pausa para validação** antes da próxima. O relatório de cad
 | Fase | Tema | Status |
 |---|---|---|
 | 1 | Estrutura inicial e interface | Entregue e aprovada |
-| 2 | Agente local e conexão real com Firebird 2.5 | **Entregue — aguardando teste no banco real** |
-| 3 | Exploração de tabelas e campos | Pendente |
+| 2 | Agente local e conexão real com Firebird 2.5 | Entregue |
+| 3 | Exploração de tabelas e campos | **Entregue — aguardando teste no banco real** |
 | 4 | Importação e leitura do template Excel | Pendente |
 | 5 | Mapeamento de campos e relacionamentos | Pendente |
 | 6 | Extração dos dados e geração da planilha | Pendente |
@@ -26,8 +26,8 @@ limitações e **pausa para validação** antes da próxima. O relatório de cad
 ## Fase 2 — Agente local e conexão real com Firebird 2.5
 - Seleção do `.FDB` por diálogo nativo; credenciais; charset; testar; status;
   desconectar e trocar de banco.
-- Detecção de ODS, arquivo em uso, servidor vs. embedded, quatro camadas de somente
-  leitura, cópia de trabalho, conferência de hash.
+- Detecção de ODS, arquivo em uso, quatro camadas de somente leitura.
+  (Conferência por hash retirada na Fase 3 — ver `fases/fase-3.md`.)
 - Empacotamento inicial (Windows) com cliente Firebird.
 - **Aceite:** conecta em banco real; hash do arquivo idêntico antes e depois.
 

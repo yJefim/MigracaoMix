@@ -16,7 +16,6 @@ import {
 import { IconAlertCircle, IconCircleCheck, IconFolderOpen, IconPlugConnected, IconPlus } from '@tabler/icons-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ConnectedCard } from '../features/connection/ConnectedCard';
-import { IntegrityPanel } from '../features/connection/IntegrityPanel';
 import {
   useConnect,
   useConnectionStatus,
@@ -185,12 +184,6 @@ export function ConexaoPage() {
                     />
                   </Accordion.Panel>
                 </Accordion.Item>
-                <Accordion.Item value="integridade">
-                  <Accordion.Control>Verificação de integridade do arquivo</Accordion.Control>
-                  <Accordion.Panel>
-                    <IntegrityPanel database={database.trim()} integrity={conn.data?.integrity ?? null} connected={false} />
-                  </Accordion.Panel>
-                </Accordion.Item>
               </Accordion>
 
               {test.isSuccess && (
@@ -225,22 +218,6 @@ export function ConexaoPage() {
         </Card>
       )}
 
-      {active && conn.data?.integrity && (
-        <Card withBorder>
-          <Text fw={600} mb="xs">
-            Verificação de integridade
-          </Text>
-          <IntegrityPanel database={active.database} integrity={conn.data.integrity} connected />
-        </Card>
-      )}
-      {!active && conn.data?.integrity && conn.data.integrity.state !== 'inicial_pronto' && (
-        <Card withBorder>
-          <Text fw={600} mb="xs">
-            Última verificação de integridade
-          </Text>
-          <IntegrityPanel database={conn.data.integrity.database} integrity={conn.data.integrity} connected={false} />
-        </Card>
-      )}
     </Stack>
   );
 }

@@ -2,15 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
 import type { ConnectRequest } from '../../types/api';
 
-const RUNNING = new Set(['calculando_inicial', 'calculando_final']);
-
-/** Estado da conexão; consulta a cada segundo enquanto a verificação de integridade roda. */
-export const useConnectionStatus = () =>
-  useQuery({
-    queryKey: ['connection'],
-    queryFn: api.connectionStatus,
-    refetchInterval: (q) => (q.state.data?.integrity && RUNNING.has(q.state.data.integrity.state) ? 1000 : false),
-  });
+export const useConnectionStatus = () => useQuery({ queryKey: ['connection'], queryFn: api.connectionStatus });
 
 function useInvalidate() {
   const qc = useQueryClient();
@@ -32,9 +24,4 @@ export function useConnect() {
 export function useDisconnect() {
   const invalidate = useInvalidate();
   return useMutation({ mutationFn: api.disconnect, onSuccess: invalidate });
-}
-
-export function useStartIntegrity() {
-  const invalidate = useInvalidate();
-  return useMutation({ mutationFn: api.startIntegrity, onSuccess: invalidate });
 }

@@ -15,7 +15,9 @@ import type {
   FileInspection,
   Health,
   ImportSession,
-  IntegrityStatus,
+  RelationDetail,
+  RelationSummary,
+  SampleResult,
 } from '../types/api';
 
 export const AGENT_URL: string = (import.meta.env.VITE_AGENT_URL as string | undefined) ?? '';
@@ -86,6 +88,16 @@ export const api = {
     request<ActiveConnection>('/api/connection', { method: 'POST', body: JSON.stringify(body) }),
   connectionStatus: () => request<ConnectionStatus>('/api/connection'),
   disconnect: () => request<{ disconnected: boolean }>('/api/connection', { method: 'DELETE' }),
-  startIntegrity: (database: string) =>
-    request<IntegrityStatus>('/api/connection/integrity', { method: 'POST', body: JSON.stringify({ database }) }),
+
+  // Explorador
+  relations: (refresh = false) =>
+    request<{ relations: RelationSummary[]; foreign_keys: number }>(`/api/schema/relations${refresh ? '?refresh=true' : ''}`),
+  relation: (name: string) => request<RelationDetail>(`/api/schema/relations/${encodeURIComponent(name)}`),
+  sample: (name: string, limit = 50) =>
+    request<SampleResult>(`/api/schema/relations/${encodeURIComponent(name)}/sample?limit=${limit}`),
+  count: (name: string) =>
+    request<{ count: number; elapsed_ms: number }>(`/api/schema/relations/${encodeURIComponent(name)}/count`),
+  selection: () => request<{ tables: string[] }>('/api/schema/selection'),
+  setSelection: (tables: string[]) =>
+    request<{ tables: string[] }>('/api/schema/selection', { method: 'PUT', body: JSON.stringify({ tables }) }),
 };
