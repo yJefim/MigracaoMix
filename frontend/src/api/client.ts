@@ -1,0 +1,68 @@
+/**
+ * Cliente HTTP do agente local.
+ *
+ * Por padrão usa a mesma origem da página (interface servida pelo agente ou pelo
+ * proxy do Vite em desenvolvimento). No modo hospedado, defina VITE_AGENT_URL
+ * (ex.: http://127.0.0.1:8765).
+ */
+import { useAppStore } from '../store/app';
+import type { AgentStatus, Health, ImportSession } from '../types/api';
+
+export const AGENT_URL: string = (import.meta.env.VITE_AGENT_URL as string | undefined) ?? '';
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Normaliza o código digitado: maiúsculas, sem espaços nem hífen. */
+export function normalizePairingCode(raw: string): string {
+  return raw.toUpperCase().replace(/[\s-]/g, '');
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = useAppStore.getState().token;
+  const headers = new Headers(init.headers);
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (init.body) headers.set('Content-Type', 'application/json');
+
+  let response: Response;
+  try {
+    response = await fetch(`${AGENT_URL}${path}`, { ...init, headers });
+  } catch {
+    throw new ApiError(0, 'Não foi possível falar com o agente local. Verifique se ele está em execução.');
+  }
+
+  if (response.status === 401 && token) {
+    // Token expirou ou foi revogado: volta para a tela de pareamento.
+    useAppStore.getState().clearToken();
+  }
+  if (!response.ok) {
+    let detail = response.statusText;
+    try {
+      detail = (await response.json()).detail ?? detail;
+    } catch {
+      /* corpo não é JSON */
+    }
+    throw new ApiError(response.status, detail);
+  }
+  return (await response.json()) as T;
+}
+
+export const api = {
+  health: () => request<Health>('/api/health'),
+  pair: (code: string) =>
+    request<{ token: string }>('/api/pair', {
+      method: 'POST',
+      body: JSON.stringify({ code: normalizePairingCode(code) }),
+    }),
+  unpair: () => request<{ ok: boolean }>('/api/unpair', { method: 'POST' }),
+  status: () => request<AgentStatus>('/api/status'),
+  currentSession: () => request<{ session: ImportSession | null }>('/api/sessions/current'),
+  newSession: () => request<ImportSession>('/api/sessions', { method: 'POST' }),
+  endSession: (id: string) => request<{ ok: boolean }>(`/api/sessions/${id}`, { method: 'DELETE' }),
+};
