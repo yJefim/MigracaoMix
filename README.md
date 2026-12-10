@@ -1,0 +1,77 @@
+# Migração Mix
+
+Aplicação web para extrair dados de bancos **Firebird** e preencher **templates Excel**
+existentes, sem nunca alterar o banco de origem nem o arquivo modelo.
+
+- **Agente local** (Python + FastAPI): roda no computador do usuário, conecta ao
+  Firebird em modo somente leitura e gera as planilhas. Os dados não saem da máquina.
+- **Interface** (React): servida pelo próprio agente ou hospedada na internet.
+
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [00 — Especificação](docs/00-especificacao.md) | Requisitos originais do projeto |
+| [01 — Arquitetura](docs/01-arquitetura.md) | Agente local, segurança, acesso remoto |
+| [02 — Estrutura de pastas](docs/02-estrutura-de-pastas.md) | Organização do código |
+| [03 — Tecnologias](docs/03-tecnologias-e-dependencias.md) | Bibliotecas e versões |
+| [04 — Conexão Firebird](docs/04-conexao-firebird.md) | Somente leitura em quatro camadas |
+| [05 — Templates Excel](docs/05-templates-excel.md) | Preservação do original |
+| [06 — Riscos](docs/06-riscos-e-limitacoes.md) | Riscos técnicos e mitigação |
+| [07 — Plano de fases](docs/07-plano-de-fases.md) | Fases 1 a 8 e status |
+| [08 — Decisões](docs/08-decisoes.md) | Decisões adotadas e pendentes |
+| [Relatórios de fase](docs/fases/) | O que foi entregue em cada fase |
+
+## Como executar (desenvolvimento)
+
+Pré-requisitos: Python 3.11+ e Node.js 20+.
+
+```bash
+# 1. Agente local
+cd agent
+python -m venv .venv
+.venv\Scripts\activate            # Windows  (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements-dev.txt
+python -m app                      # mostra o código de pareamento no console
+
+# 2. Interface (outro terminal)
+cd frontend
+npm install
+npm run dev                        # http://localhost:5173
+```
+
+Abra a interface e digite o código de pareamento exibido pelo agente.
+
+### Interface servida pelo agente
+
+```bash
+cd frontend && npm run build       # gera frontend/dist
+cd ../agent && python -m app       # abre em http://127.0.0.1:8765
+```
+
+## Testes
+
+```bash
+cd agent && python -m pytest
+cd frontend && npm test
+```
+
+## Configuração do agente
+
+Variáveis de ambiente com prefixo `MIGRACAO_` (ou arquivo `agent/.env`):
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `MIGRACAO_PORT` | `8765` | Porta local |
+| `MIGRACAO_ALLOWED_ORIGINS` | localhost:8765 e :5173 | Origens autorizadas (JSON) |
+| `MIGRACAO_SESSION_TTL_MINUTES` | `60` | Inatividade até a limpeza automática |
+| `MIGRACAO_TEMP_ROOT` | pasta temporária do sistema | Onde ficam as pastas de sessão |
+
+O agente recusa iniciar em qualquer endereço que não seja local (`127.0.0.1`).
+
+## Regras absolutas
+
+1. Nenhuma operação que modifique o banco de origem (`INSERT`, `UPDATE`, `DELETE`,
+   `ALTER`, `DROP`, `CREATE`...).
+2. O template original nunca é alterado; o trabalho é feito sempre em cópias.
+3. Senhas e dados de clientes nunca vão para os logs.
