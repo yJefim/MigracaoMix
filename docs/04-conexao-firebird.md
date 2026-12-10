@@ -1,5 +1,9 @@
 # 04 — Estratégia de conexão local com Firebird 2.5
 
+> **Status:** implementado na Fase 2 (ver `docs/fases/fase-2.md`). A cópia de trabalho
+> (4.3) e o modo embedded (4.2) ficaram para depois: o primeiro banco tem 7,3 GB e
+> há servidor Firebird instalado.
+
 ## 4.1 Seleção do arquivo
 
 O navegador **não informa o caminho real** de um arquivo escolhido pelo usuário, e o

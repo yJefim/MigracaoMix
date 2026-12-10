@@ -12,6 +12,11 @@
 | D6 | Template sempre em cópia, com hash | Original jamais alterado |
 | D7 | Tabela principal define a granularidade | Evitar duplicação em joins 1:N |
 | D8 | Data e hora no nome do arquivo gerado | Não sobrescrever gerações do mesmo dia |
+| D9 | Agente em **Python 32 bits (x86)** | O Firebird instalado é x86; um agente 32 bits carrega o mesmo `fbclient.dll` e roda em Windows de 32 e 64 bits |
+| D10 | `uvicorn` sem extras `[standard]` | Os extras não têm pacotes para Windows 32 bits |
+| D11 | Conexão direta com as quatro camadas como padrão (sem cópia de trabalho) | O banco do primeiro projeto tem 7,3 GB; a cópia fica para uma fase posterior, se necessária |
+| D12 | Interface servida pelo agente, que abre o navegador já pareado | O usuário não digita código; o navegador não bloqueia o acesso |
+| D13 | Verificação de integridade (SHA-256) opcional | Útil só quando nenhum outro sistema usa o banco; em 7 GB leva minutos |
 
 ## Decisões pendentes (premissas provisórias)
 
@@ -19,8 +24,8 @@ Enquanto não houver resposta, o desenvolvimento segue com as premissas abaixo.
 
 | # | Pergunta | Premissa provisória |
 |---|---|---|
-| P1 | Sistema operacional dos usuários | Windows 64 bits |
+| P1 | Sistema operacional dos usuários | **Resolvida:** Windows 32 ou 64 bits, Firebird 2.5 x86 → D9 |
 | P2 | Bancos em uso por ERP/servidor ou arquivos avulsos? | Suportar os dois; cópia de trabalho quando o arquivo não estiver em uso |
 | P3 | Volume típico por planilha | Até ~200 mil linhas com openpyxl; acima disso, avaliar plano B |
-| P4 | Amostras reais (`.FDB` e templates) | Necessárias a partir da Fase 2 |
-| P5 | Interface servida pelo agente como caminho principal | Sim; frontend hospedado como alternativa |
+| P4 | Amostras reais (`.FDB` e templates) | **Banco recebido:** `SYSPDV_SRV.FDB` (SysPDV, 7,3 GB, ODS 11.2). Templates: necessários na Fase 4 |
+| P5 | Interface servida pelo agente como caminho principal | **Resolvida** → D12 |

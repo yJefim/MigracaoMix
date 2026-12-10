@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     pairing_max_attempts: int = 5
     token_ttl_hours: int = 12
 
+    # Firebird
+    firebird_client_library: Path | None = None  # caminho explícito do fbclient.dll
+    firebird_vendor_dir: Path = Path(__file__).resolve().parents[2] / "vendor" / "firebird"
+    open_browser: bool = True
+
     # Build do frontend servido pelo próprio agente (modo principal de acesso).
     frontend_dist: Path | None = Path(__file__).resolve().parents[3] / "frontend" / "dist"
 

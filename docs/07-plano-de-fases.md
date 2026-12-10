@@ -6,8 +6,8 @@ limitações e **pausa para validação** antes da próxima. O relatório de cad
 
 | Fase | Tema | Status |
 |---|---|---|
-| 1 | Estrutura inicial e interface | **Entregue — aguardando validação** |
-| 2 | Agente local e conexão real com Firebird 2.5 | Pendente |
+| 1 | Estrutura inicial e interface | Entregue e aprovada |
+| 2 | Agente local e conexão real com Firebird 2.5 | **Entregue — aguardando teste no banco real** |
 | 3 | Exploração de tabelas e campos | Pendente |
 | 4 | Importação e leitura do template Excel | Pendente |
 | 5 | Mapeamento de campos e relacionamentos | Pendente |

@@ -1,23 +1,8 @@
 /**
- * Telas das etapas do assistente. Na Fase 1 todas informam que ainda não estão
- * disponíveis; cada fase seguinte substitui a sua tela pela implementação real.
+ * Telas das etapas ainda não implementadas. Cada fase substitui a sua tela pela
+ * implementação real (a Conexão já está em ConexaoPage.tsx).
  */
 import { StepUnavailable } from '../components/StepUnavailable';
-
-export const ConexaoPage = () => (
-  <StepUnavailable
-    step="conexao"
-    title="Conexão"
-    description="Selecione o arquivo .FDB e informe as credenciais do Firebird."
-    planned={[
-      'Selecionar o arquivo .FDB pelo explorador de arquivos do sistema',
-      'Informar usuário, senha e charset (opcional)',
-      'Testar a conexão e ver o arquivo conectado',
-      'Desconectar e trocar de banco sem reiniciar',
-      'Acesso sempre somente leitura',
-    ]}
-  />
-);
 
 export const ExploradorPage = () => (
   <StepUnavailable

@@ -2,7 +2,9 @@ import { Alert, Badge, Button, Card, Group, SimpleGrid, Stack, Text, Title } fro
 import { IconPlus, IconX } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { STEPS } from '../app/steps';
+import { useConnectionStatus } from '../features/connection/hooks';
 import { useAgentStatus, useCurrentSession, useEndSession, useNewSession } from '../features/session/hooks';
+import { formatBytes } from '../utils/format';
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('pt-BR');
 
@@ -12,6 +14,8 @@ export function DashboardPage() {
   const session = useCurrentSession();
   const newSession = useNewSession();
   const endSession = useEndSession();
+  const conn = useConnectionStatus();
+  const db = conn.data?.connection;
 
   const start = () => newSession.mutate(undefined, { onSuccess: () => navigate('/conexao') });
   const current = session.data;
@@ -68,7 +72,17 @@ export function DashboardPage() {
           <Text size="sm" c="dimmed">
             Banco Firebird
           </Text>
-          <Text mt="xs">Nenhum banco conectado.</Text>
+          {db ? (
+            <Stack gap={4} mt="xs">
+              <Text fw={600}>{db.file_name}</Text>
+              <Text size="sm">
+                {db.info.server_version} · {formatBytes(db.file_size)}
+              </Text>
+              <Text size="sm">{db.info.user_tables} tabelas</Text>
+            </Stack>
+          ) : (
+            <Text mt="xs">Nenhum banco conectado.</Text>
+          )}
         </Card>
 
         <Card withBorder>

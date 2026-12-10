@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
+from typing import Any
 
 log = logging.getLogger(__name__)
 
@@ -48,6 +49,8 @@ class Session:
     created_at: datetime = field(default_factory=_now)
     last_activity: datetime = field(default_factory=_now)
     stage: Stage = Stage.CONEXAO
+    # Recursos da sessão (conexão Firebird, verificação de integridade...).
+    extras: dict[str, Any] = field(default_factory=dict, repr=False)
     _finalizers: list[Callable[[], None]] = field(default_factory=list, repr=False)
 
     def touch(self) -> None:
@@ -146,5 +149,6 @@ class SessionManager:
             except Exception:  # noqa: BLE001 — limpeza não pode interromper as demais
                 log.exception("Falha ao executar finalizador da sessão %s", session.id[:8])
         session._finalizers.clear()
+        session.extras.clear()
         shutil.rmtree(session.temp_dir, ignore_errors=True)
         log.info("Sessão %s encerrada (%s)", session.id[:8], motivo)

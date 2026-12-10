@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from app.api.deps import bearer_token, get_pairing, require_auth
@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api", tags=["sistema"])
 
 # Etapas do fluxo e a fase em que cada uma passa a funcionar.
 CAPABILITIES = {
-    "conexao": {"available": False, "phase": 2},
+    "conexao": {"available": True, "phase": 2},
     "explorador": {"available": False, "phase": 3},
     "template": {"available": False, "phase": 4},
     "mapeamento": {"available": False, "phase": 5},
@@ -47,8 +47,12 @@ def unpair(request_token: str = Depends(require_auth), pairing: PairingManager =
 
 
 @router.get("/status", dependencies=[Depends(require_auth)])
-def agent_status() -> dict:
-    return {"version": APP_VERSION, "capabilities": CAPABILITIES}
+def agent_status(request: Request) -> dict:
+    return {
+        "version": APP_VERSION,
+        "capabilities": CAPABILITIES,
+        "firebird_client": request.app.state.firebird.client.public(),
+    }
 
 
 __all__ = ["router", "bearer_token"]

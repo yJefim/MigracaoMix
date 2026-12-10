@@ -1,7 +1,7 @@
 import { Alert, Button, Center, Paper, Stack, Text, TextInput, Title } from '@mantine/core';
 import { IconAlertCircle, IconPlugConnected } from '@tabler/icons-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../../api/client';
 import { useAppStore } from '../../store/app';
 
@@ -11,6 +11,17 @@ export function PairingScreen() {
   const [code, setCode] = useState('');
   const health = useQuery({ queryKey: ['health'], queryFn: api.health, retry: false, refetchInterval: 5000 });
   const pair = useMutation({ mutationFn: api.pair, onSuccess: (r) => setToken(r.token) });
+
+  // Quando o agente abre o navegador, o código vem no endereço (#codigo=XXXX).
+  // Ele é lido, removido da barra de endereço e usado para parear automaticamente.
+  useEffect(() => {
+    const code = readCodeFromHash(window.location.hash);
+    if (!code) return;
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    setCode(code);
+    pair.mutate(code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -64,4 +75,9 @@ export function PairingScreen() {
       </Paper>
     </Center>
   );
+}
+
+export function readCodeFromHash(hash: string): string | null {
+  const match = /(?:^#|&)codigo=([A-Za-z0-9-]+)/.exec(hash);
+  return match ? match[1] : null;
 }

@@ -40,3 +40,12 @@ describe('cliente da API', () => {
     await expect(api.health()).rejects.toMatchObject({ status: 0 });
   });
 });
+
+describe('pareamento pelo endereço', () => {
+  it('lê o código após #codigo=', async () => {
+    const { readCodeFromHash } = await import('../features/pairing/PairingScreen');
+    expect(readCodeFromHash('#codigo=ABCD-EF23')).toBe('ABCD-EF23');
+    expect(readCodeFromHash('#outro=1&codigo=XYZ')).toBe('XYZ');
+    expect(readCodeFromHash('')).toBeNull();
+  });
+});

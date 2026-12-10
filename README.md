@@ -22,9 +22,29 @@ existentes, sem nunca alterar o banco de origem nem o arquivo modelo.
 | [08 — Decisões](docs/08-decisoes.md) | Decisões adotadas e pendentes |
 | [Relatórios de fase](docs/fases/) | O que foi entregue em cada fase |
 
+## Como usar no Windows
+
+O Firebird usado é de 32 bits (x86). Por isso o agente roda em **Python 32 bits**,
+que funciona tanto no Windows de 32 quanto no de 64 bits.
+
+1. Instale o **Python 3.12 — Windows installer (32-bit)** de
+   <https://www.python.org/downloads/windows/>.
+2. Dê dois cliques em `instalar.bat` (só na primeira vez).
+3. Dê dois cliques em `iniciar-agente.bat`.
+
+O navegador abre sozinho em `http://127.0.0.1:8765`, já pareado com o agente.
+
+### Por que a interface é "aberta pelo agente"?
+
+O agente é o programa que roda no seu computador e lê o Firebird. Ele mesmo entrega as
+telas ao navegador, no endereço `http://127.0.0.1:8765` (que só existe no seu
+computador). Assim nada passa pela internet, e o navegador não bloqueia a comunicação
+— coisa que acontece quando um *site* da internet tenta falar com um programa local.
+Um site hospedado continua possível no futuro (Fase 8).
+
 ## Como executar (desenvolvimento)
 
-Pré-requisitos: Python 3.11+ e Node.js 20+.
+Pré-requisitos: Python 3.11+ (32 bits no Windows com Firebird x86) e Node.js 20+.
 
 ```bash
 # 1. Agente local
@@ -66,6 +86,8 @@ Variáveis de ambiente com prefixo `MIGRACAO_` (ou arquivo `agent/.env`):
 | `MIGRACAO_ALLOWED_ORIGINS` | localhost:8765 e :5173 | Origens autorizadas (JSON) |
 | `MIGRACAO_SESSION_TTL_MINUTES` | `60` | Inatividade até a limpeza automática |
 | `MIGRACAO_TEMP_ROOT` | pasta temporária do sistema | Onde ficam as pastas de sessão |
+| `MIGRACAO_FIREBIRD_CLIENT_LIBRARY` | detecção automática | Caminho do `fbclient.dll` |
+| `MIGRACAO_OPEN_BROWSER` | `true` | Abrir o navegador ao iniciar |
 
 O agente recusa iniciar em qualquer endereço que não seja local (`127.0.0.1`).
 

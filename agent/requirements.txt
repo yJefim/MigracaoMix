@@ -1,4 +1,5 @@
 fastapi>=0.167  # exige Starlette com allow_private_network
-uvicorn[standard]>=0.30
+uvicorn>=0.30  # sem [standard]: os extras não têm pacotes para Windows 32 bits
 pydantic>=2.7
 pydantic-settings>=2.3
+fdb>=2.0.2  # driver Firebird 2.x (somente leitura no agente)

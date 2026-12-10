@@ -13,10 +13,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.routes import connection as connection_routes
 from app.api.routes import sessions as sessions_routes
 from app.api.routes import system as system_routes
 from app.core.config import APP_NAME, APP_VERSION, Settings, get_settings
 from app.core.security import PairingManager
+from app.firebird.service import FirebirdService
 from app.sessions.manager import SessionManager
 
 log = logging.getLogger(__name__)
@@ -36,7 +38,7 @@ async def _cleanup_loop(sessions: SessionManager, interval: int) -> None:
             log.exception("Falha na limpeza automática de sessões")
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, firebird: FirebirdService | None = None) -> FastAPI:
     settings = settings or get_settings()
 
     @contextlib.asynccontextmanager
@@ -62,6 +64,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         temp_root=settings.temp_root, ttl=timedelta(minutes=settings.session_ttl_minutes)
     )
 
+    app.state.firebird = firebird or FirebirdService.from_settings(
+        settings.firebird_client_library, settings.firebird_vendor_dir
+    )
+
     allowed = set(settings.allowed_origins)
 
     @app.middleware("http")
@@ -84,6 +90,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(system_routes.router)
     app.include_router(sessions_routes.router)
+    app.include_router(connection_routes.router)
 
     _mount_frontend(app, settings)
     return app

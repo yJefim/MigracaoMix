@@ -6,7 +6,17 @@
  * (ex.: http://127.0.0.1:8765).
  */
 import { useAppStore } from '../store/app';
-import type { AgentStatus, Health, ImportSession } from '../types/api';
+import type {
+  ActiveConnection,
+  AgentStatus,
+  ConnectionInfo,
+  ConnectionStatus,
+  ConnectRequest,
+  FileInspection,
+  Health,
+  ImportSession,
+  IntegrityStatus,
+} from '../types/api';
 
 export const AGENT_URL: string = (import.meta.env.VITE_AGENT_URL as string | undefined) ?? '';
 
@@ -65,4 +75,17 @@ export const api = {
   currentSession: () => request<{ session: ImportSession | null }>('/api/sessions/current'),
   newSession: () => request<ImportSession>('/api/sessions', { method: 'POST' }),
   endSession: (id: string) => request<{ ok: boolean }>(`/api/sessions/${id}`, { method: 'DELETE' }),
+
+  // Conexão Firebird
+  pickFile: () => request<{ path: string }>('/api/connection/pick-file', { method: 'POST' }),
+  inspectFile: (database: string) =>
+    request<FileInspection>('/api/connection/inspect', { method: 'POST', body: JSON.stringify({ database }) }),
+  testConnection: (body: ConnectRequest) =>
+    request<{ ok: boolean; info: ConnectionInfo }>('/api/connection/test', { method: 'POST', body: JSON.stringify(body) }),
+  connect: (body: ConnectRequest) =>
+    request<ActiveConnection>('/api/connection', { method: 'POST', body: JSON.stringify(body) }),
+  connectionStatus: () => request<ConnectionStatus>('/api/connection'),
+  disconnect: () => request<{ disconnected: boolean }>('/api/connection', { method: 'DELETE' }),
+  startIntegrity: (database: string) =>
+    request<IntegrityStatus>('/api/connection/integrity', { method: 'POST', body: JSON.stringify({ database }) }),
 };

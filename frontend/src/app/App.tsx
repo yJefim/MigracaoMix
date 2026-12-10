@@ -1,8 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PairingScreen } from '../features/pairing/PairingScreen';
 import { DashboardPage } from '../pages/DashboardPage';
+import { ConexaoPage } from '../pages/ConexaoPage';
 import {
-  ConexaoPage,
   ExploradorPage,
   MapeamentoPage,
   ProcessamentoPage,

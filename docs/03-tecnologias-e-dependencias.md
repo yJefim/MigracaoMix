@@ -4,7 +4,7 @@
 
 | Uso | Biblioteca | Fase |
 |---|---|---|
-| API | `fastapi`, `uvicorn`, `pydantic` v2, `pydantic-settings` | 1 |
+| API | `fastapi`, `uvicorn` (sem extras), `pydantic` v2, `pydantic-settings` | 1 |
 | Upload de arquivos | `python-multipart` | 4 |
 | Firebird 2.5 | `fdb` + cliente nativo Firebird 2.5 (`fbclient` / `fbembed`) | 2 |
 | Excel | `openpyxl` + `defusedxml` (leitura segura de XML) | 4 |
