@@ -7,6 +7,7 @@ Valores podem ser sobrescritos por variáveis de ambiente com prefixo ``MIGRACAO
 from __future__ import annotations
 
 import ipaddress
+import os
 import tempfile
 from functools import lru_cache
 from pathlib import Path
@@ -16,6 +17,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APP_NAME = "Migração Mix — Agente Local"
 APP_VERSION = "0.1.0"
+
+
+def _pasta_dados() -> Path:
+    """Configurações do usuário (mapeamentos salvos). Nunca dados extraídos."""
+    base = os.environ.get("APPDATA")
+    return Path(base) / "MigracaoMix" if base else Path.home() / ".migracaomix"
 
 
 class Settings(BaseSettings):
@@ -36,6 +43,9 @@ class Settings(BaseSettings):
     session_ttl_minutes: int = 60
     cleanup_interval_seconds: int = 60
     temp_root: Path = Path(tempfile.gettempdir()) / "migracaomix"
+
+    # Configurações persistentes (mapeamentos salvos)
+    data_dir: Path = _pasta_dados()
 
     # Pareamento
     pairing_max_attempts: int = 5

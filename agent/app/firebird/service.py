@@ -196,6 +196,7 @@ class FirebirdService:
         active.conn.close()
         # Nada escolhido em um banco pode valer para outro.
         session.extras.pop("selected_tables", None)
+        session.extras.pop("mapping", None)
         session.stage = Stage.CONEXAO
         log.info("Desconectado de %s", active.database.name)
         return True

@@ -1,23 +1,8 @@
 /**
  * Telas das etapas ainda não implementadas. Cada fase substitui a sua tela pela
- * implementação real (Conexão, Explorador e Template já têm arquivos próprios).
+ * implementação real (Conexão, Explorador, Template e Mapeamento já têm arquivos próprios).
  */
 import { StepUnavailable } from '../components/StepUnavailable';
-
-export const MapeamentoPage = () => (
-  <StepUnavailable
-    step="mapeamento"
-    title="Mapeamento"
-    description="Associe as colunas do template aos campos do Firebird."
-    planned={[
-      'Escolher a aba e as colunas a preencher',
-      'Associar cada coluna a um campo, valor fixo ou vazio',
-      'Configurar relacionamentos entre tabelas',
-      'Definir conversões, nulos e formatos',
-      'Ver uma prévia dos registros',
-    ]}
-  />
-);
 
 export const ProcessamentoPage = () => (
   <StepUnavailable

@@ -9,7 +9,9 @@ from app.main import create_app
 
 @pytest.fixture
 def settings(tmp_path) -> Settings:
-    return Settings(temp_root=tmp_path / "temp", frontend_dist=None, cleanup_interval_seconds=3600)
+    return Settings(
+        temp_root=tmp_path / "temp", data_dir=tmp_path / "dados", frontend_dist=None, cleanup_interval_seconds=3600
+    )
 
 
 @pytest.fixture

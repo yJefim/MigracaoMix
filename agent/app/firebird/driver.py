@@ -136,6 +136,10 @@ def translate_query_error(exc: Exception) -> FirebirdError:
             "Alguns caracteres não puderam ser convertidos pelo charset da conexão. "
             "Reconecte escolhendo outro charset (em bancos brasileiros, normalmente WIN1252)."
         )
+    elif "truncation" in text or "string right" in text or "too long" in text:
+        msg = "Um valor informado (ex.: em filtro ou condição) é maior do que o campo do banco permite."
+    elif "conversion error" in text:
+        msg = "Um valor informado (ex.: em filtro ou condição) não é compatível com o tipo do campo."
     elif "lock conflict" in text or "deadlock" in text:
         msg = "Registro bloqueado por outra transação. Tente novamente."
     elif "connection shutdown" in text or "connection lost" in text or "network" in text:
@@ -166,7 +170,7 @@ class _FdbConnection:
             except Exception as exc:  # noqa: BLE001
                 raise translate_query_error(exc) from None
             finally:
-                cur.close()
+                _fechar(cur)
                 self._end_transaction()
 
     def iter_select(self, sql: str, params: Sequence[Any] = (), batch_size: int = 1000):
@@ -182,7 +186,7 @@ class _FdbConnection:
             except Exception as exc:  # noqa: BLE001
                 raise translate_query_error(exc) from None
             finally:
-                cur.close()
+                _fechar(cur)
                 self._end_transaction()
 
     def _end_transaction(self) -> None:
@@ -274,6 +278,14 @@ class FdbDriver:
             no_gc=True,
             no_db_triggers=no_db_triggers,
         )
+
+
+def _fechar(cur: Any) -> None:
+    """Fecha o cursor sem mascarar o erro original (o fdb pode falhar ao fechar)."""
+    try:
+        cur.close()
+    except Exception:  # noqa: BLE001
+        log.debug("close do cursor ignorado", exc_info=True)
 
 
 def _gdscode(exc: Exception) -> int | None:

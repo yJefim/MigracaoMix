@@ -8,6 +8,7 @@
 import { useAppStore } from '../store/app';
 import type {
   ActiveConnection,
+  CellValue,
   AgentStatus,
   ConnectionInfo,
   ConnectionStatus,
@@ -18,7 +19,14 @@ import type {
   RelationDetail,
   RelationSummary,
   SampleResult,
+  CsosnResult,
   LibraryTemplate,
+  Mapping,
+  MappingState,
+  PreviewResult,
+  SavedMapping,
+  Suggestions,
+  ValidationResult,
   TemplateState,
 } from '../types/api';
 
@@ -59,7 +67,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!response.ok) {
     let detail = response.statusText;
     try {
-      detail = (await response.json()).detail ?? detail;
+      const body = await response.json();
+      const d = body.detail ?? detail;
+      detail = typeof d === 'string' ? d : (d?.mensagem ?? JSON.stringify(d));
     } catch {
       /* corpo não é JSON */
     }
@@ -113,6 +123,24 @@ export const api = {
   library: () => request<{ templates: LibraryTemplate[] }>('/api/template/library'),
   useLibraryTemplate: (id: string) =>
     request<TemplateState>(`/api/template/library/${encodeURIComponent(id)}`, { method: 'POST' }),
+  // Mapeamento
+  mapping: () => request<MappingState>('/api/mapping'),
+  saveMapping: (m: Mapping) => request<MappingState>('/api/mapping', { method: 'PUT', body: JSON.stringify(m) }),
+  suggestions: () => request<Suggestions>('/api/mapping/sugestoes', { method: 'POST' }),
+  validateMapping: () => request<ValidationResult>('/api/mapping/validar', { method: 'POST' }),
+  previewMapping: (limite: number) => request<PreviewResult>(`/api/mapping/previa?limite=${limite}`, { method: 'POST' }),
+  distinctValues: (tabela: string, coluna: string) =>
+    request<{ valores: { valor: CellValue; quantidade: number }[]; limite: number }>(
+      `/api/mapping/valores?tabela=${encodeURIComponent(tabela)}&coluna=${encodeURIComponent(coluna)}`,
+    ),
+  csosn: () => request<CsosnResult>('/api/mapping/csosn'),
+  savedMappings: () => request<{ salvos: SavedMapping[] }>('/api/mapping/salvos'),
+  saveNamedMapping: (nome: string) =>
+    request<SavedMapping>('/api/mapping/salvos', { method: 'POST', body: JSON.stringify({ nome }) }),
+  loadSavedMapping: (id: string) =>
+    request<MappingState>(`/api/mapping/salvos/${encodeURIComponent(id)}/carregar`, { method: 'POST' }),
+  deleteSavedMapping: (id: string) =>
+    request<{ excluido: boolean }>(`/api/mapping/salvos/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   removeTemplate: () => request<{ removed: boolean }>('/api/template', { method: 'DELETE' }),
   setSelection: (tables: string[]) =>
     request<{ tables: string[] }>('/api/schema/selection', { method: 'PUT', body: JSON.stringify({ tables }) }),

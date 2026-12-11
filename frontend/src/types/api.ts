@@ -225,3 +225,107 @@ export interface TemplateState {
   unsupported_features: string[];
   warnings: string[];
 }
+
+// ---------------------------------------------------------------- mapeamento (Fase 5)
+export interface JoinCondition {
+  tabela_origem: string;
+  coluna_origem: string;
+  coluna_destino: string;
+}
+
+export interface FixedCondition {
+  coluna: string;
+  valor: string;
+}
+
+export interface Join {
+  tabela: string;
+  tipo: 'LEFT' | 'INNER';
+  condicoes: JoinCondition[];
+  condicoes_fixas: FixedCondition[];
+}
+
+export type FilterOperator = '=' | '<>' | '>' | '>=' | '<' | '<=' | 'IS NULL' | 'IS NOT NULL';
+
+export interface Filter {
+  tabela: string;
+  coluna: string;
+  operador: FilterOperator;
+  valor: string | null;
+}
+
+export interface Source {
+  tipo: 'campo' | 'fixo' | 'vazio';
+  tabela?: string | null;
+  coluna?: string | null;
+  valor?: string | null;
+}
+
+export interface Mapping {
+  tabela_principal: string | null;
+  juncoes: Join[];
+  filtros: Filter[];
+  campos: Record<string, Source>;
+  envio: Record<string, boolean>;
+  csosn_para_cst: Record<string, string>;
+}
+
+export interface MappingProblem {
+  nivel: 'erro' | 'aviso';
+  mensagem: string;
+  variavel: string | null;
+}
+
+export interface MappingState {
+  mapeamento: Mapping;
+  problemas: MappingProblem[];
+  pronto: boolean;
+  banco: string | null;
+  template: string | null;
+}
+
+export interface JoinSuggestion {
+  tabela: string;
+  condicoes: JoinCondition[];
+  motivo: string;
+}
+
+export interface Suggestions {
+  juncoes: JoinSuggestion[];
+  campos: { variavel: string; tabela: string; coluna: string }[];
+}
+
+export interface ValidationResult {
+  problemas: MappingProblem[];
+  contagens: { linhas: number; registros_principal: number; registros_multiplicados: number; tempo_ms: number } | null;
+}
+
+export interface PreviewCell {
+  valor: CellValue;
+  erros: string[];
+  avisos: string[];
+  ajustes: string[];
+}
+
+export interface PreviewResult {
+  variaveis: { chave: string; coluna: string; cabecalho: string }[];
+  linhas: PreviewCell[][];
+  resumo: Record<string, { erros: number; avisos: number; ajustes: number }>;
+  sql: string;
+  tempo_ms: number;
+}
+
+export interface CsosnResult {
+  mapeado: boolean;
+  campo?: string;
+  encontrados: { csosn: string; quantidade: number }[];
+  sugestao: Record<string, string>;
+  atual: Record<string, string>;
+}
+
+export interface SavedMapping {
+  id: string;
+  nome: string;
+  template: string | null;
+  salvo_em: string | null;
+}

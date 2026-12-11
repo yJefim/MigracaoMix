@@ -4,8 +4,8 @@ import { DashboardPage } from '../pages/DashboardPage';
 import { ConexaoPage } from '../pages/ConexaoPage';
 import { ExploradorPage } from '../pages/ExploradorPage';
 import { TemplatePage } from '../pages/TemplatePage';
+import { MapeamentoPage } from '../pages/MapeamentoPage';
 import {
-  MapeamentoPage,
   ProcessamentoPage,
   ResultadoPage,
 } from '../pages/StepPages';

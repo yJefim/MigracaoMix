@@ -30,6 +30,12 @@
 | D24 | CSOSN → CST escolhido pelo usuário, com sugestão inicial | Cada cliente pode ter regra fiscal diferente |
 | D25 | CST completado com zeros até 2 dígitos | Origem pode guardar `0` em vez de `00` |
 | D26 | Os 4 templates ficam numa **biblioteca no agente** (`agent/app/modelos/`), com SHA-256 no catálogo | O usuário só escolhe qual usar; o arquivo da biblioteca é copiado, nunca alterado |
+| D27 | Relacionamentos sempre `LEFT JOIN` por padrão | Nenhum registro da tabela principal é perdido por falta de dado relacionado |
+| D28 | Registros multiplicados por relacionamento são **erro**, resolvido com condição fixa | Evita produto repetido na planilha (ex.: estoque por loja) |
+| D29 | Sugestões (relacionamentos e campos) nunca são aplicadas sem o usuário; as por nome vêm marcadas "confirme" | Nome igual não garante a mesma informação (seção 4 da especificação) |
+| D30 | Variáveis sem origem ficam em branco, exceto as que têm regra de preenchimento | Respeita "não preencher o que não foi selecionado" e as regras definidas pelo usuário |
+| D31 | Mapeamentos salvos em `%APPDATA%\MigracaoMix\mapeamentos`, só configuração | Reaproveitar entre clientes do mesmo sistema sem guardar dados, senhas ou caminhos |
+| D32 | "Exportar p/ Balança" pode usar o mesmo campo de "Solicitar Balança" | Quando o sistema tem a informação de balança, as duas colunas a usam |
 
 ## Decisões pendentes (premissas provisórias)
 

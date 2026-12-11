@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import connection as connection_routes
+from app.api.routes import mapping as mapping_routes
 from app.api.routes import schema as schema_routes
 from app.api.routes import template as template_routes
 from app.api.routes import sessions as sessions_routes
@@ -98,6 +99,7 @@ def create_app(settings: Settings | None = None, firebird: FirebirdService | Non
     app.include_router(connection_routes.router)
     app.include_router(schema_routes.router)
     app.include_router(template_routes.router)
+    app.include_router(mapping_routes.router)
 
     _mount_frontend(app, settings)
     return app

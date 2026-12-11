@@ -26,7 +26,7 @@ MigracaoMix/
 │   │   ├── excel/                 # inspector, storage, biblioteca, writer (Fase 4, 6)
 │   │   ├── modelos/               # biblioteca: 4 templates + catalogo.json
 │   │   ├── perfis/                # variáveis de cada template (JSON) + transformações
-│   │   ├── mapping/               # modelo, transformações, validação     (Fase 5)
+│   │   ├── mapping/               # modelo, consulta, sugestões, prévia, salvos (Fase 5)
 │   │   ├── extraction/            # lotes, contagens, inconsistências     (Fase 6)
 │   │   ├── sessions/              # ciclo de vida, pasta temp, TTL, limpeza
 │   │   └── profiles/              # mapeamentos reutilizáveis             (Fase 5)
