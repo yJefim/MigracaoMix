@@ -41,5 +41,5 @@ Enquanto não houver resposta, o desenvolvimento segue com as premissas abaixo.
 | P2 | Bancos em uso por ERP/servidor ou arquivos avulsos? | Suportar os dois; cópia de trabalho quando o arquivo não estiver em uso |
 | P3 | Volume típico por planilha | Até ~200 mil linhas com openpyxl; acima disso, avaliar plano B |
 | P4 | Amostras reais (`.FDB` e templates) | **Recebidos:** `SYSPDV_SRV.FDB` e 4 templates (Mercadorias, Clientes, Contas a Pagar, Contas a Receber) |
-| P6 | Obrigatoriedade das colunas de Mercadorias | **Resolvida** (D21). Falta confirmar CEST obrigatório |
+| P6 | Obrigatoriedade das colunas de Mercadorias | **Resolvida** (D21); CEST opcional |
 | P5 | Interface servida pelo agente como caminho principal | **Resolvida** → D12 |

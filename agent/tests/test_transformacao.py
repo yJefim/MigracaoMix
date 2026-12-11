@@ -24,7 +24,7 @@ def ap(chave, valor, ctx=None):
 
 def test_obrigatorias():
     assert [v.chave for v in P.variaveis if v.obrigatorio] == [
-        "codigo", "descricao", "embalagem", "ncm", "cest", "preco", "cst",
+        "codigo", "descricao", "embalagem", "ncm", "preco", "cst",
         "solicitar_balanca", "exportar_balanca", "secao",
     ]
     inicio_opcionais = [v.coluna for v in P.variaveis].index("R")
@@ -143,7 +143,7 @@ def test_estoque_nao_enviado_quando_desmarcado():
 
 
 # ----------------------------------------------------------------------------- opcionais
-@pytest.mark.parametrize("chave", ["gtin_ean", "referencia", "grupo", "subgrupo", "marca", "anvisa", "tipo_linha"])
+@pytest.mark.parametrize("chave", ["gtin_ean", "cest", "referencia", "grupo", "subgrupo", "marca", "anvisa", "tipo_linha"])
 def test_opcionais_podem_ficar_vazios(chave):
     r = ap(chave, None)
     assert r.valor in (None, "") and not r.problemas

@@ -96,8 +96,8 @@ Dependências novas (todas com pacote para Windows 32 bits, conferido): `openpyx
 
 ## Atualização: regras de Mercadorias definidas pelo usuário (perfil versão 2)
 
-- Obrigatórias: código, descrição, embalagem, NCM, CEST, preço, CST, solicitar e
-  exportar balança, seção. Da coluna R até AW, tudo opcional.
+- Obrigatórias: código, descrição, embalagem, NCM, preço, CST, solicitar e
+  exportar balança, seção. CEST é opcional (confirmado em 11/12/2026). Da coluna R até AW, tudo opcional.
 - Código vazio → numeração a partir de 1 (pulando códigos usados); embalagem vazia → UN;
   seção vazia → GERAL; balança sem campo na origem → F (S/N, 1/0, Sim/Não → T/F).
 - NCM completado com zeros à esquerda até 8 dígitos; CST até 2 dígitos.

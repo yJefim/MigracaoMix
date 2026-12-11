@@ -1,4 +1,4 @@
-# Variáveis do template Mercadorias (versão 2)
+# Variáveis do template Mercadorias (versão 3)
 
 Gerado a partir de `agent/app/perfis/mercadorias.json` (fonte oficial). Cabeçalhos e descrições foram copiados do próprio template; obrigatoriedade e regras de preenchimento foram definidas pelo usuário em 11/12/2026.
 
@@ -7,7 +7,7 @@ Gerado a partir de `agent/app/perfis/mercadorias.json` (fonte oficial). Cabeçal
 ## Observações
 
 - Os dados começam na linha 3 (a linha com a instrução "Inseriar apartir desta linha..."); a coluna A é só de rótulos e não recebe dados.
-- Obrigatórias: código, descrição, embalagem, NCM, CEST, preço, CST, solicitar balança, exportar balança e seção. Da coluna R (marca) até AW, tudo é opcional.
+- Obrigatórias: código, descrição, embalagem, NCM, preço, CST, solicitar balança, exportar balança e seção. Da coluna R (marca) até AW, tudo é opcional.
 - Valores padrão quando a origem vem vazia: código numerado a partir de 1, embalagem UN, seção GERAL, balança F.
 - Mercadorias com grade: uma linha "Principal" e linhas "Variação" com o mesmo Grupo da grade. Preço, custo e estoque somente nas variações.
 - Códigos (EAN, NCM, CEST, CST, CPF/CNPJ) são gravados como texto para preservar zeros à esquerda.
@@ -21,7 +21,7 @@ Gerado a partir de `agent/app/perfis/mercadorias.json` (fonte oficial). Cabeçal
 | D | gtin/ean | `gtin_ean` | texto | não | 8/13/14 dígitos | Opcional. Somente números, com 8, 13 ou 14 dígitos. Gravado como texto para não perder zeros à esquerda. |
 | E | embalagem | `embalagem` | texto | **sim** | até 6 caracteres; vazio → **UN** | Obrigatório. Sem embalagem na origem, preenche com UN. |
 | F | ncm | `ncm` | texto | **sim** | 8 dígitos; completa com zeros até 8 | Obrigatório. Código numérico de 8 dígitos; quando vier com menos, completa com zeros à esquerda. |
-| G | cest | `cest` | texto | **sim** | 7 dígitos | Obrigatório (confirmar: muitos produtos não têm CEST). |
+| G | cest | `cest` | texto | não | 7 dígitos | Opcional. Quando informado, 7 dígitos. |
 | H | preço | `preco` | numero | **sim** | sempre 2 casas; ≥ 0 | Obrigatório. Sempre com 2 casas decimais (12 vira 12,00); valores com mais casas são arredondados. |
 | I | cst | `cst` | texto | **sim** | 2 dígitos; completa com zeros até 2; converte CSOSN → CST | Obrigatório. Se a origem trouxer CSOSN (Simples Nacional), a migração mostra os CSOSNs encontrados (ex.: 102, 500, 900) para escolher o CST de cada um. |
 | J | Solicitar Balança | `solicitar_balanca` | logico | **sim** | T \| F; vazio → **F** | Usa o campo de balança da origem, se existir (S/N, 1/0 e Sim/Não viram T/F). Sem esse campo, preenche com F. |
@@ -94,5 +94,4 @@ Quando o sistema de origem usa CSOSN (Simples Nacional), a etapa de mapeamento l
 
 ## Ponto a confirmar
 
-- **CEST obrigatório:** está obrigatório conforme a lista. Como muitos produtos não têm CEST, mercadorias sem ele aparecerão como inconsistência. Se preferir, ele pode passar a opcional.
 - **CST com 3 dígitos na origem** (origem + CST, ex.: `060`): ainda não é tratado; se o SysPDV gravar assim, ajustamos no mapeamento.

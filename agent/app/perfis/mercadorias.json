@@ -1,14 +1,14 @@
 {
   "id": "mercadorias",
   "nome": "Mercadorias",
-  "versao": 2,
+  "versao": 3,
   "aba": "Mercadorias",
   "linha_cabecalho": 1,
   "linha_inicio_dados": 3,
   "coluna_rotulos": "A",
   "observacoes": [
     "Os dados começam na linha 3 (a linha com a instrução \"Inseriar apartir desta linha...\"); a coluna A é só de rótulos e não recebe dados.",
-    "Obrigatórias: código, descrição, embalagem, NCM, CEST, preço, CST, solicitar balança, exportar balança e seção. Da coluna R (marca) até AW, tudo é opcional.",
+    "Obrigatórias: código, descrição, embalagem, NCM, preço, CST, solicitar balança, exportar balança e seção. Da coluna R (marca) até AW, tudo é opcional.",
     "Valores padrão quando a origem vem vazia: código numerado a partir de 1, embalagem UN, seção GERAL, balança F.",
     "Mercadorias com grade: uma linha \"Principal\" e linhas \"Variação\" com o mesmo Grupo da grade. Preço, custo e estoque somente nas variações.",
     "Códigos (EAN, NCM, CEST, CST, CPF/CNPJ) são gravados como texto para preservar zeros à esquerda."
@@ -88,14 +88,14 @@
       "cabecalho": "cest",
       "descricao": "CEST(7 digitos)",
       "tipo": "texto",
-      "obrigatorio": true,
+      "obrigatorio": false,
       "regras": {
         "somente_digitos": true,
         "comprimentos": [
           7
         ]
       },
-      "observacao": "Obrigatório (confirmar: muitos produtos não têm CEST)."
+      "observacao": "Opcional. Quando informado, 7 dígitos."
     },
     {
       "chave": "preco",
