@@ -22,6 +22,14 @@ export function useUploadTemplate(sessionId: string | undefined) {
   return useMutation({ mutationFn: api.uploadTemplate, onSuccess: set });
 }
 
+export const useLibrary = () =>
+  useQuery({ queryKey: ['template-library'], queryFn: async () => (await api.library()).templates, staleTime: Infinity });
+
+export function useLibraryTemplate(sessionId: string | undefined) {
+  const set = useSetTemplate(sessionId);
+  return useMutation({ mutationFn: api.useLibraryTemplate, onSuccess: set });
+}
+
 export function useChooseSheet(sessionId: string | undefined) {
   const set = useSetTemplate(sessionId);
   return useMutation({ mutationFn: api.chooseSheet, onSuccess: set });

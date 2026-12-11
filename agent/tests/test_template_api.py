@@ -8,8 +8,8 @@ import pytest
 
 from app.excel.storage import sha256_file
 
-FIX = Path(__file__).parent / "fixtures" / "templates"
-MERC = FIX / "TEMPLATE_MERCADORIAS.xlsx"
+FIX = Path(__file__).resolve().parents[1] / "app" / "modelos"
+MERC = FIX / "mercadorias.xlsx"
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
@@ -35,7 +35,7 @@ def test_upload_mercadorias(api):
     r = enviar(api, MERC)
     assert r.status_code == 200, r.text
     d = r.json()
-    assert d["file"]["file_name"] == "TEMPLATE_MERCADORIAS.xlsx"
+    assert d["file"]["file_name"] == "mercadorias.xlsx"
     assert d["file"]["sha256"] == antes
     assert d["original_intact"] is True
     assert d["sheet"]["name"] == "Mercadorias"
@@ -57,7 +57,7 @@ def test_original_na_sessao_e_somente_leitura(api):
 
 
 def test_template_sem_perfil_usa_variaveis_genericas(api):
-    d = enviar(api, FIX / "TEMPLATE_CLIENTES.xlsx").json()
+    d = enviar(api, FIX / "clientes.xlsx").json()
     assert d["profile"] is None
     assert len(d["variables"]) == 26
     assert sum(1 for v in d["variables"] if v["obrigatorio"]) == 13
@@ -101,3 +101,69 @@ def test_remover_e_nova_importacao_limpam_template(api):
 def test_lista_de_perfis(api):
     perfis = api.get("/api/template/profiles").json()["profiles"]
     assert {"id": "mercadorias", "nome": "Mercadorias", "aba": "Mercadorias", "variaveis": 48, "versao": 2} in perfis
+
+
+# ----------------------------------------------------------------------------- biblioteca
+def test_biblioteca_lista_os_quatro_templates(api):
+    t = api.get("/api/template/library").json()["templates"]
+    assert [x["id"] for x in t] == ["mercadorias", "clientes", "contas_a_pagar", "contas_a_receber"]
+    assert [x["nome"] for x in t] == ["Mercadorias", "Clientes e Fornecedores", "Contas a Pagar", "Contas a Receber"]
+    assert all(x["disponivel"] for x in t)
+    merc = t[0]
+    assert merc["perfil"] is True and merc["variaveis"] == 48
+    assert t[1]["perfil"] is False
+
+
+@pytest.mark.parametrize(
+    ("model_id", "aba", "colunas", "perfil"),
+    [
+        ("mercadorias", "Mercadorias", 48, "mercadorias"),
+        ("clientes", "Clientes e Fornecedores", 26, None),
+        ("contas_a_pagar", "Contas a Pagar", 22, None),
+        ("contas_a_receber", "Contas a Receber", 22, None),
+    ],
+)
+def test_usar_template_da_biblioteca(api, model_id, aba, colunas, perfil):
+    from app.excel.biblioteca import carregar_biblioteca
+
+    arquivo = carregar_biblioteca()[model_id].caminho
+    antes = sha256_file(arquivo)
+    r = api.post(f"/api/template/library/{model_id}")
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["source"] == {"type": "biblioteca", "id": model_id}
+    assert d["sheet"]["name"] == aba and len(d["variables"]) == colunas
+    assert (d["profile"] or {}).get("perfil_id") == perfil
+    assert d["original_intact"] is True
+    # O arquivo da biblioteca não é tocado: a sessão trabalha com cópia.
+    assert sha256_file(arquivo) == antes
+    assert api.get("/api/template").json()["template"]["source"]["id"] == model_id
+
+
+def test_upload_tem_origem_upload(api):
+    assert enviar(api, MERC).json()["source"] == {"type": "upload"}
+
+
+def test_template_inexistente_na_biblioteca(api):
+    assert api.post("/api/template/library/nao_existe").status_code == 422
+
+
+def test_biblioteca_alterada_e_recusada(api, monkeypatch, tmp_path):
+    import shutil
+
+    import app.excel.biblioteca as bib
+
+    copia = tmp_path / "modelos"
+    shutil.copytree(bib.MODELOS_DIR, copia)
+    (copia / "clientes.xlsx").write_bytes(b"alterado")
+    monkeypatch.setattr(bib, "MODELOS_DIR", copia)
+    r = api.post("/api/template/library/clientes")
+    assert r.status_code == 422
+    assert "foi alterado" in r.json()["detail"]
+    disponiveis = {x["id"]: x["disponivel"] for x in api.get("/api/template/library").json()["templates"]}
+    assert disponiveis == {"mercadorias": True, "clientes": False, "contas_a_pagar": True, "contas_a_receber": True}
+
+
+def test_biblioteca_exige_sessao(client, auth):
+    client.headers.update(auth)
+    assert client.post("/api/template/library/mercadorias").status_code == 409

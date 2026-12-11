@@ -9,6 +9,7 @@ from typing import BinaryIO
 
 import openpyxl
 
+from app.excel.biblioteca import carregar_biblioteca
 from app.excel.inspector import SheetInfo, WorkbookInfo, custom_layout, inspect_sheet, inspect_workbook
 from app.excel.storage import (
     MAX_UPLOAD_BYTES,
@@ -30,6 +31,7 @@ class TemplateState:
     workbook: WorkbookInfo
     sheet_name: str
     custom: dict[str, SheetInfo] = field(default_factory=dict)  # layouts ajustados pelo usuário
+    library_id: str | None = None  # id na biblioteca, quando escolhido de lá
 
     @property
     def sheet(self) -> SheetInfo:
@@ -52,6 +54,7 @@ class TemplateState:
         by_letter = {c.letter: c for c in sheet.columns}
         return {
             "file": self.stored.public(),
+            "source": {"type": "biblioteca", "id": self.library_id} if self.library_id else {"type": "upload"},
             "original_intact": self.stored.verify_original(),
             "sheets": [
                 {"name": s.name, "columns": len(s.columns), "pattern": s.layout.pattern} for s in self.workbook.sheets
@@ -81,6 +84,21 @@ class TemplateState:
 
 
 class TemplateService:
+    def from_library(self, session: Session, model_id: str) -> TemplateState:
+        """Usa um template da biblioteca: copia para a sessão como se fosse um upload."""
+        modelo = carregar_biblioteca().get(model_id)
+        if modelo is None:
+            raise TemplateFileError(f"Template não encontrado na biblioteca: {model_id}")
+        if not modelo.integro():
+            raise TemplateFileError(
+                f"O arquivo do template {modelo.nome} na biblioteca foi alterado ou está faltando. "
+                "Reinstale o agente para restaurá-lo."
+            )
+        with open(modelo.caminho, "rb") as fh:  # somente leitura
+            state = self.upload(session, fh, f"{modelo.nome}.xlsx")
+        state.library_id = modelo.id
+        return state
+
     def upload(self, session: Session, stream: BinaryIO, filename: str) -> TemplateState:
         incoming = session.temp_dir / "upload.tmp"
         try:

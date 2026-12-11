@@ -18,6 +18,7 @@ import type {
   RelationDetail,
   RelationSummary,
   SampleResult,
+  LibraryTemplate,
   TemplateState,
 } from '../types/api';
 
@@ -109,6 +110,9 @@ export const api = {
   },
   chooseSheet: (body: { sheet: string; header_row?: number; data_start_row?: number }) =>
     request<TemplateState>('/api/template/sheet', { method: 'PUT', body: JSON.stringify(body) }),
+  library: () => request<{ templates: LibraryTemplate[] }>('/api/template/library'),
+  useLibraryTemplate: (id: string) =>
+    request<TemplateState>(`/api/template/library/${encodeURIComponent(id)}`, { method: 'POST' }),
   removeTemplate: () => request<{ removed: boolean }>('/api/template', { method: 'DELETE' }),
   setSelection: (tables: string[]) =>
     request<{ tables: string[] }>('/api/schema/selection', { method: 'PUT', body: JSON.stringify({ tables }) }),

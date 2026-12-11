@@ -195,8 +195,18 @@ export interface TemplateVariable {
   envio_opcional?: boolean;
 }
 
+export interface LibraryTemplate {
+  id: string;
+  nome: string;
+  descricao: string;
+  perfil: boolean;
+  variaveis: number | null;
+  disponivel: boolean;
+}
+
 export interface TemplateState {
   file: { file_name: string; size: number; sha256: string; uploaded_at: string };
+  source: { type: 'biblioteca'; id: string } | { type: 'upload' };
   original_intact: boolean;
   sheets: { name: string; columns: number; pattern: string }[];
   sheet: {

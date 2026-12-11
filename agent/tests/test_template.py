@@ -16,18 +16,18 @@ from app.excel.inspector import inspect_workbook, package_features
 from app.excel.storage import TemplateFileError, sha256_file, store_upload, validate_xlsx
 from app.perfis.modelo import carregar_perfis, reconhecer, validar_valor, variaveis_genericas
 
-FIX = Path(__file__).parent / "fixtures" / "templates"
-MERC = FIX / "TEMPLATE_MERCADORIAS.xlsx"
+FIX = Path(__file__).resolve().parents[1] / "app" / "modelos"
+MERC = FIX / "mercadorias.xlsx"
 
 
 # ----------------------------------------------------------------------------- layout
 @pytest.mark.parametrize(
     ("arquivo", "aba", "desc", "obrig", "exemplo", "inicio", "colunas", "obrigatorias"),
     [
-        ("TEMPLATE_MERCADORIAS.xlsx", "Mercadorias", 2, None, None, 3, 48, 0),
-        ("TEMPLATE_CLIENTES.xlsx", "Clientes e Fornecedores", 2, 3, None, 4, 26, 13),
-        ("TEMPLATE_CONTAS_A_PAGAR.xlsx", "Contas a Pagar", 2, 3, 4, 5, 22, 4),
-        ("TEMPLATE_CONTAS_A_RECEBER.xlsx", "Contas a Receber", 2, 3, 4, 5, 22, 5),
+        ("mercadorias.xlsx", "Mercadorias", 2, None, None, 3, 48, 0),
+        ("clientes.xlsx", "Clientes e Fornecedores", 2, 3, None, 4, 26, 13),
+        ("contas_a_pagar.xlsx", "Contas a Pagar", 2, 3, 4, 5, 22, 4),
+        ("contas_a_receber.xlsx", "Contas a Receber", 2, 3, 4, 5, 22, 5),
     ],
 )
 def test_layout_dos_templates_reais(arquivo, aba, desc, obrig, exemplo, inicio, colunas, obrigatorias):
@@ -55,7 +55,7 @@ def test_detalhes_de_mercadorias():
 
 
 def test_exemplo_lido_em_contas_a_pagar():
-    s = inspect_workbook(FIX / "TEMPLATE_CONTAS_A_PAGAR.xlsx").sheets[0]
+    s = inspect_workbook(FIX / "contas_a_pagar.xlsx").sheets[0]
     assert s.columns[2].example == "CONTA DE ÁGUA"
 
 
@@ -79,7 +79,7 @@ def test_recursos_nao_preservados_sao_detectados(tmp_path, parte, recurso):
 
 # ----------------------------------------------------------------------------- upload
 def test_original_fica_somente_leitura_e_intacto(tmp_path):
-    stored = store_upload(MERC, "TEMPLATE_MERCADORIAS.xlsx", tmp_path)
+    stored = store_upload(MERC, "mercadorias.xlsx", tmp_path)
     assert stored.original.read_bytes() == MERC.read_bytes()
     assert stored.sha256 == sha256_file(MERC)
     assert not os.stat(stored.original).st_mode & stat.S_IWRITE
@@ -129,7 +129,7 @@ def test_perfil_mercadorias():
 def test_reconhecimento_exato_e_somente_do_template_certo():
     rec = reconhecer(inspect_workbook(MERC).sheets[0])
     assert rec and rec.perfil_id == "mercadorias" and rec.exato
-    assert reconhecer(inspect_workbook(FIX / "TEMPLATE_CLIENTES.xlsx").sheets[0]) is None
+    assert reconhecer(inspect_workbook(FIX / "clientes.xlsx").sheets[0]) is None
 
 
 def test_reconhece_com_pequena_diferenca(tmp_path):
@@ -145,7 +145,7 @@ def test_reconhece_com_pequena_diferenca(tmp_path):
 
 
 def test_variaveis_genericas_de_clientes():
-    s = inspect_workbook(FIX / "TEMPLATE_CLIENTES.xlsx").sheets[0]
+    s = inspect_workbook(FIX / "clientes.xlsx").sheets[0]
     vs = variaveis_genericas(s)
     assert len(vs) == len(s.columns) == len({v.chave for v in vs})
     assert vs[0].chave == "codigo" and vs[0].obrigatorio is True

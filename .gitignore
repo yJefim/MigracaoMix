@@ -20,5 +20,5 @@ Thumbs.db
 *.GDB
 *.xlsx
 
-# Templates de exemplo (sem dados de clientes) usados nos testes
-!agent/tests/fixtures/templates/*.xlsx
+# Templates de importação da biblioteca (modelos vazios, sem dados de clientes)
+!agent/app/modelos/*.xlsx

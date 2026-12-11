@@ -29,6 +29,7 @@
 | D23 | Preço/custo gravados como **número** com 2 casas; a coluna do template já tem formato `0.00` | O Excel mostra 12,00 e o valor continua numérico |
 | D24 | CSOSN → CST escolhido pelo usuário, com sugestão inicial | Cada cliente pode ter regra fiscal diferente |
 | D25 | CST completado com zeros até 2 dígitos | Origem pode guardar `0` em vez de `00` |
+| D26 | Os 4 templates ficam numa **biblioteca no agente** (`agent/app/modelos/`), com SHA-256 no catálogo | O usuário só escolhe qual usar; o arquivo da biblioteca é copiado, nunca alterado |
 
 ## Decisões pendentes (premissas provisórias)
 

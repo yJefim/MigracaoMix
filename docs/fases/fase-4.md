@@ -107,3 +107,23 @@ Dependências novas (todas com pacote para Windows 32 bits, conferido): `openpyx
 
 Motor de transformação em `agent/app/perfis/transformacao.py`, com 47 testes cobrindo
 cada regra. Tabela completa em [`docs/perfis/mercadorias.md`](../perfis/mercadorias.md).
+
+## Atualização: biblioteca de templates
+
+Os 4 templates ficam guardados no agente, em `agent/app/modelos/`, com o catálogo
+`catalogo.json` (id, nome, arquivo, descrição e SHA-256). Na tela Template aparecem
+como cartões — Mercadorias, Clientes e Fornecedores, Contas a Pagar, Contas a Receber —
+e basta clicar em **Usar este template**. Enviar outro `.xlsx` continua possível em
+"Usar outro arquivo".
+
+- O arquivo da biblioteca nunca é aberto para escrita: ao escolher, ele é copiado para a
+  sessão pelo mesmo caminho de um upload (original somente leitura + cópia de trabalho).
+- O SHA-256 do catálogo confere se o arquivo da biblioteca continua o mesmo; se tiver sido
+  alterado, o cartão mostra "arquivo alterado" e o uso é recusado.
+- Rotas: `GET /api/template/library`, `POST /api/template/library/{id}`.
+- Para incluir um template novo na biblioteca: copiar o `.xlsx` para `agent/app/modelos/`
+  e acrescentar uma entrada no `catalogo.json` com o SHA-256 do arquivo.
+
+Testes novos: listagem dos 4, uso de cada um (aba, colunas, perfil, arquivo da
+biblioteca intacto), origem "upload", id inexistente, arquivo da biblioteca alterado,
+sessão obrigatória — **224 testes no agente**.

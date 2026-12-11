@@ -4,7 +4,6 @@ import {
   Button,
   Card,
   Code,
-  FileInput,
   Group,
   List,
   Loader,
@@ -25,11 +24,11 @@ import {
   IconLock,
   IconPlus,
   IconReplace,
-  IconUpload,
 } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useCurrentSession, useNewSession } from '../features/session/hooks';
-import { useChooseSheet, useRemoveTemplate, useTemplate, useUploadTemplate } from '../features/template/hooks';
+import { useChooseSheet, useRemoveTemplate, useTemplate } from '../features/template/hooks';
+import { TemplateChooser } from '../features/template/TemplateChooser';
 import { VariablesTable } from '../features/template/VariablesTable';
 import type { TemplateLayout, TemplateState } from '../types/api';
 import { formatBytes, formatDateTime } from '../utils/format';
@@ -64,39 +63,8 @@ export function TemplatePage() {
         <Title order={2}>Template</Title>
         <Text c="dimmed">Planilha Excel modelo. O arquivo original nunca é alterado: o sistema trabalha com cópias.</Text>
       </div>
-      {template.data ? <Loaded state={template.data} sessionId={sid} /> : <Upload sessionId={sid} />}
+      {template.data ? <Loaded state={template.data} sessionId={sid} /> : <TemplateChooser sessionId={sid} />}
     </Stack>
-  );
-}
-
-function Upload({ sessionId }: { sessionId: string | undefined }) {
-  const [file, setFile] = useState<File | null>(null);
-  const upload = useUploadTemplate(sessionId);
-  return (
-    <Card withBorder maw={720}>
-      <Stack>
-        <FileInput
-          label="Planilha modelo (.xlsx)"
-          placeholder="Clique para escolher o arquivo"
-          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          leftSection={<IconFileSpreadsheet size={18} />}
-          value={file}
-          onChange={setFile}
-          clearable
-        />
-        {upload.isError && <Alert color="red">{upload.error.message}</Alert>}
-        <Group justify="flex-end">
-          <Button
-            leftSection={<IconUpload size={18} />}
-            disabled={!file}
-            loading={upload.isPending}
-            onClick={() => file && upload.mutate(file)}
-          >
-            Carregar template
-          </Button>
-        </Group>
-      </Stack>
-    </Card>
   );
 }
 
@@ -112,7 +80,10 @@ function Loaded({ state, sessionId }: { state: TemplateState; sessionId: string 
           <div>
             <Group gap="xs">
               <IconFileSpreadsheet size={22} color="var(--mantine-color-teal-7)" />
-              <Text fw={600}>{state.file.file_name}</Text>
+              <Text fw={600}>{state.file.file_name.replace(/\.xlsx$/i, '')}</Text>
+              <Badge variant="outline" color="gray" size="sm">
+                {state.source.type === 'biblioteca' ? 'da biblioteca' : 'arquivo enviado'}
+              </Badge>
               {state.original_intact ? (
                 <Tooltip label="O original fica guardado somente leitura e é conferido pela assinatura SHA-256" withArrow>
                   <Badge color="teal" variant="light" leftSection={<IconLock size={12} />}>
@@ -124,7 +95,7 @@ function Loaded({ state, sessionId }: { state: TemplateState; sessionId: string 
               )}
             </Group>
             <Text size="xs" c="dimmed" mt={4}>
-              {formatBytes(state.file.size)} · carregado em {formatDateTime(state.file.uploaded_at)} · SHA-256{' '}
+              {formatBytes(state.file.size)} · usado em {formatDateTime(state.file.uploaded_at)} · SHA-256{' '}
               <Code>{state.file.sha256.slice(0, 16)}…</Code>
             </Text>
           </div>

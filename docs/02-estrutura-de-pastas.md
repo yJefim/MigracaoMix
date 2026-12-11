@@ -23,7 +23,9 @@ MigracaoMix/
 │   │   ├── core/                  # config, logging com redação, erros, segurança
 │   │   ├── firebird/              # conexão read-only, metadados, query builder,
 │   │   │                          # sql_guard, detecção de ODS            (Fase 2–3)
-│   │   ├── excel/                 # inspector, writer, validator          (Fase 4, 6)
+│   │   ├── excel/                 # inspector, storage, biblioteca, writer (Fase 4, 6)
+│   │   ├── modelos/               # biblioteca: 4 templates + catalogo.json
+│   │   ├── perfis/                # variáveis de cada template (JSON) + transformações
 │   │   ├── mapping/               # modelo, transformações, validação     (Fase 5)
 │   │   ├── extraction/            # lotes, contagens, inconsistências     (Fase 6)
 │   │   ├── sessions/              # ciclo de vida, pasta temp, TTL, limpeza

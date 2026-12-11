@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from app.api.deps import require_auth
 from app.api.routes.connection import current_session
+from app.excel.biblioteca import carregar_biblioteca
 from app.excel.service import TemplateService
 from app.excel.storage import TemplateFileError
 from app.perfis.modelo import carregar_perfis
@@ -34,6 +35,33 @@ def upload(
 ) -> dict:
     """Recebe o template. O original é guardado somente leitura e nunca é alterado."""
     return _handle(svc.upload, session, file.file, file.filename or "").public()
+
+
+@router.get("/library")
+def library() -> dict:
+    """Templates guardados no agente, prontos para escolher."""
+    perfis = carregar_perfis()
+    return {
+        "templates": [
+            {
+                "id": m.id,
+                "nome": m.nome,
+                "descricao": m.descricao,
+                "perfil": m.id in perfis,
+                "variaveis": len(perfis[m.id].variaveis) if m.id in perfis else None,
+                "disponivel": m.integro(),
+            }
+            for m in carregar_biblioteca().values()
+        ]
+    }
+
+
+@router.post("/library/{model_id}")
+def use_library(
+    model_id: str, session: Session = Depends(current_session), svc: TemplateService = Depends(get_templates)
+) -> dict:
+    """Carrega um template da biblioteca na importação atual."""
+    return _handle(svc.from_library, session, model_id).public()
 
 
 @router.get("")
