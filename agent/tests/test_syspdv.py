@@ -216,3 +216,41 @@ def test_outros_nao_tem_preset(api, banco):
     api.post("/api/template/library/mercadorias")
     assert api.get("/api/mapping").json()["preset"] is None
     assert api.post("/api/mapping/preset").status_code == 404
+
+
+def test_nome_alternativo_e_trbid_fixo():
+    """IMPOSTOS_FEDERAIS_PRODUTO (singular) e TRIBUTACAO ligada por TRBID mesmo sem ser a chave primária."""
+    def rel(nome, cols, pk):
+        return Relation(nome, "tabela", None, [_col(c) for c in cols], primary_key=tuple(pk))
+
+    schema = Schema(
+        relations={
+            "PRODUTO": rel("PRODUTO", ["PROCOD", "PRODES", "TRBID"], ["PROCOD"]),
+            "TRIBUTACAO": rel("TRIBUTACAO", ["TRBCOD", "TRBID", "TRBTABBCFE"], ["TRBCOD"]),
+            "IMPOSTOS_FEDERAIS_PRODUTO": rel("IMPOSTOS_FEDERAIS_PRODUTO", ["IMPFEDCOD", "PROCOD"], ["IMPFEDCOD", "PROCOD"]),
+            "IMPOSTOS_FEDERAIS": rel("IMPOSTOS_FEDERAIS", ["IMPFEDCOD", "IMPFEDSTSAI"], ["IMPFEDCOD"]),
+        },
+        foreign_keys=[],
+    )
+    m, _ = aplicar_preset(schema, PRESET, MERC)
+    j = {x.tabela: x for x in m.juncoes}
+    assert [(c.coluna_origem, c.coluna_destino) for c in j["TRIBUTACAO"].condicoes] == [("TRBID", "TRBID")]
+    assert [(c.tabela_origem, c.coluna_origem) for c in j["IMPOSTOS_FEDERAIS_PRODUTO"].condicoes] == [("PRODUTO", "PROCOD")]
+    assert j["IMPOSTOS_FEDERAIS"].condicoes[0].tabela_origem == "IMPOSTOS_FEDERAIS_PRODUTO"
+    assert m.campos["cst"].tabela == "TRIBUTACAO"
+    assert m.campos["cst_pis_cofins"].tabela == "IMPOSTOS_FEDERAIS"
+
+
+def test_grupo_sem_chave_primaria_liga_por_grpcod():
+    def rel(nome, cols, pk=()):
+        return Relation(nome, "tabela", None, [_col(c) for c in cols], primary_key=tuple(pk))
+
+    schema = Schema(
+        relations={
+            "PRODUTO": rel("PRODUTO", ["PROCOD", "SECCOD", "GRPCOD"], ["PROCOD"]),
+            "GRUPO": rel("GRUPO", ["GRPCOD", "GRPDES"]),  # sem chave primária declarada
+        },
+        foreign_keys=[],
+    )
+    m, _ = aplicar_preset(schema, PRESET, MERC)
+    assert [c.coluna_destino for c in m.juncoes[0].condicoes] == ["GRPCOD"]

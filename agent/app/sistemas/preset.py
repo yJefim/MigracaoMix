@@ -5,8 +5,10 @@ assim, para cada tabela, na ordem do preset:
 1. pela chave primária da tabela: cada coluna da chave que existe com o mesmo nome em
    uma tabela já incluída vira condição de ligação (ex.: GRUPO com chave
    SECCOD+GRPCOD liga pelas duas colunas do PRODUTO);
-2. se a chave primária não ligar nada, pelas colunas informadas em ``chaves``
-   (ex.: PRODUTOAUX liga por PROCOD).
+Regra: as ``chaves`` do preset garantem a ligação (ex.: TRIBUTACAO por TRBID,
+PRODUTOAUX por PROCOD). Quando a chave primária real da tabela contém essas chaves e
+mais colunas ligáveis (ex.: GRUPO com SECCOD + GRPCOD), ela é usada, por ser mais
+precisa.
 Se nenhuma ligação for encontrada, a tabela fica de fora e o relatório explica — o
 usuário completa em "Relacionamentos".
 
@@ -47,7 +49,9 @@ def aplicar_preset(schema: Schema, preset: Preset, variaveis: list[Variavel]) ->
     por_nome: dict[str, Relation] = {principal.name.upper(): principal}
 
     for tp in preset.tabelas:
-        rel = _rel(schema, tp.tabela)
+        rel = next((r for nome in [tp.tabela, *tp.alternativas] if (r := _rel(schema, nome))), None)
+        if rel is not None and tp.tabela.upper() != rel.name.upper():
+            por_nome[tp.tabela.upper()] = rel  # campos do preset usam o nome principal
         if rel is None:
             info("aviso", f"Tabela {tp.tabela} não existe neste banco; os campos dela ficarão sem origem.")
             continue
@@ -63,7 +67,16 @@ def aplicar_preset(schema: Schema, preset: Preset, variaveis: list[Variavel]) ->
                     )
             return conds
 
-        condicoes = ligar(list(rel.primary_key)) or ligar(tp.chaves)
+        # Chaves do preset garantem a ligação; a chave primária real é usada quando é mais
+        # completa e contém essas chaves (ex.: GRUPO com SECCOD + GRPCOD).
+        por_chave = ligar(tp.chaves)
+        por_pk = ligar(list(rel.primary_key))
+        destino_chaves = {c.coluna_destino.upper() for c in por_chave}
+        destino_pk = {c.coluna_destino.upper() for c in por_pk}
+        if por_pk and destino_chaves <= destino_pk:
+            condicoes = por_pk
+        else:
+            condicoes = por_chave or por_pk
         if not condicoes:
             info(
                 "erro",
@@ -102,4 +115,10 @@ def aplicar_preset(schema: Schema, preset: Preset, variaveis: list[Variavel]) ->
 
 def tabelas_do_preset(schema: Schema, preset: Preset) -> list[str]:
     """Nomes reais (no banco) das tabelas que o preset usa."""
-    return [r.name for nome in preset.nomes_tabelas() if (r := _rel(schema, nome))]
+    nomes = [[preset.tabela_principal]] + [[t.tabela, *t.alternativas] for t in preset.tabelas]
+    reais = []
+    for opcoes in nomes:
+        rel = next((r for n in opcoes if (r := _rel(schema, n))), None)
+        if rel:
+            reais.append(rel.name)
+    return reais

@@ -30,6 +30,7 @@ class ConexaoFixa(BaseModel):
 
 class TabelaPreset(BaseModel):
     tabela: str
+    alternativas: list[str] = Field(default_factory=list)  # outros nomes possíveis da tabela
     chaves: list[str] = Field(default_factory=list)
     modo: Literal["todos", "primeiro"] = "todos"
     motivo: str | None = None

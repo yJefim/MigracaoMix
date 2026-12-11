@@ -32,16 +32,17 @@ só as tabelas do SysPDV usadas; "Mostrar todas as tabelas do banco" libera o re
 | PRODUTOAUX | `PROCOD` | **só o primeiro** registro (vários códigos de barras por produto) |
 | ESTOQUE | `PROCOD` | todos |
 | SECAO | `SECCOD` | todos |
-| GRUPO | chave primária do GRUPO (ex.: `SECCOD` + `GRPCOD`) | todos |
-| SUBGRUPO | chave primária do SUBGRUPO (ex.: `SECCOD` + `GRPCOD` + `SGRCOD`) | todos |
-| TRIBUTACAO | chave primária da TRIBUTACAO, pelo nome igual no PRODUTO | todos |
-| IMPOSTOS_FEDERAIS_PRODUTOS | `PROCOD` | todos |
-| IMPOSTOS_FEDERAIS | chave primária, via IMPOSTOS_FEDERAIS_PRODUTOS | todos |
+| GRUPO | `GRPCOD` (ou `SECCOD` + `GRPCOD`, se a chave primária do GRUPO for composta) | todos |
+| SUBGRUPO | `SGRCOD` (ou a chave composta completa do SUBGRUPO) | todos |
+| TRIBUTACAO | `TRBID` (confirmado) | todos |
+| IMPOSTOS_FEDERAIS_PRODUTOS (ou IMPOSTOS_FEDERAIS_PRODUTO) | `PROCOD` | todos |
+| IMPOSTOS_FEDERAIS | chave primária, via IMPOSTOS_FEDERAIS_PRODUTOS (produto > impostos_federais_produtos < impostos_federais) | todos |
 
-As ligações são montadas a partir da **chave primária real** de cada tabela no banco:
-cada coluna da chave que existe com o mesmo nome numa tabela já incluída vira
-condição. Assim, se GRUPO tiver chave composta (seção + grupo), a ligação usa as duas
-colunas e não mistura grupos de seções diferentes. Se alguma tabela não puder ser
+As colunas de ligação informadas (PROCOD, SECCOD, GRPCOD, SGRCOD, TRBID) garantem a
+ligação. Quando a **chave primária real** da tabela contém essa coluna e outras que
+também existem no produto (ex.: GRUPO com SECCOD + GRPCOD), a ligação usa a chave
+completa e não mistura grupos de seções diferentes. IMPOSTOS_FEDERAIS se liga pela sua
+chave primária à IMPOSTOS_FEDERAIS_PRODUTOS. Se alguma tabela não puder ser
 ligada, o relatório do mapeamento mostra qual e ela pode ser ligada em
 "Relacionamentos".
 
@@ -80,5 +81,5 @@ usada: produto com 2 códigos de barras, grupos com o mesmo código em seções
 diferentes, produto sem seção/tributação/imposto federal, CSOSN 102, balança S/N,
 banco com charset WIN1252 e banco com charset NONE.
 
-Ainda **não testado no SysPDV real**: os nomes das colunas de ligação da TRIBUTACAO e
-dos IMPOSTOS_FEDERAIS são descobertos pela chave primária de cada tabela no banco.
+Ainda **não testado no SysPDV real**. A ligação IMPOSTOS_FEDERAIS_PRODUTOS →
+IMPOSTOS_FEDERAIS é descoberta pela chave primária da IMPOSTOS_FEDERAIS.

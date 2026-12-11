@@ -2,15 +2,61 @@
   "descricao": "Mapeamento padrão SysPDV → template de Mercadorias (definido pelo usuário em 11/12/2026).",
   "tabela_principal": "PRODUTO",
   "tabelas": [
-    {"tabela": "PRODUTOAUX", "chaves": ["PROCOD"], "modo": "primeiro",
-     "motivo": "Um produto pode ter vários códigos de barras: usa só o primeiro, para não repetir o produto."},
-    {"tabela": "ESTOQUE", "chaves": ["PROCOD"]},
-    {"tabela": "SECAO", "chaves": ["SECCOD"]},
-    {"tabela": "GRUPO", "chaves": ["GRPCOD"]},
-    {"tabela": "SUBGRUPO", "chaves": ["SGRCOD"]},
-    {"tabela": "TRIBUTACAO", "chaves": []},
-    {"tabela": "IMPOSTOS_FEDERAIS_PRODUTOS", "chaves": ["PROCOD"]},
-    {"tabela": "IMPOSTOS_FEDERAIS", "chaves": []}
+    {
+      "tabela": "PRODUTOAUX",
+      "chaves": [
+        "PROCOD"
+      ],
+      "modo": "primeiro",
+      "motivo": "Um produto pode ter vários códigos de barras: usa só o primeiro, para não repetir o produto."
+    },
+    {
+      "tabela": "ESTOQUE",
+      "chaves": [
+        "PROCOD"
+      ]
+    },
+    {
+      "tabela": "SECAO",
+      "chaves": [
+        "SECCOD"
+      ]
+    },
+    {
+      "tabela": "GRUPO",
+      "chaves": [
+        "GRPCOD"
+      ],
+      "motivo": "Ligada pela chave primária da tabela (inclui a seção quando a chave é composta)."
+    },
+    {
+      "tabela": "SUBGRUPO",
+      "chaves": [
+        "SGRCOD"
+      ],
+      "motivo": "Ligada pela chave primária da tabela (inclui a seção quando a chave é composta)."
+    },
+    {
+      "tabela": "TRIBUTACAO",
+      "chaves": [
+        "TRBID"
+      ],
+      "motivo": "Ligação confirmada pelo usuário: PRODUTO.TRBID."
+    },
+    {
+      "tabela": "IMPOSTOS_FEDERAIS_PRODUTOS",
+      "chaves": [
+        "PROCOD"
+      ],
+      "alternativas": [
+        "IMPOSTOS_FEDERAIS_PRODUTO"
+      ],
+      "motivo": "Produto > impostos_federais_produtos < impostos_federais (confirmado pelo usuário)."
+    },
+    {
+      "tabela": "IMPOSTOS_FEDERAIS",
+      "chaves": []
+    }
   ],
   "campos": {
     "codigo": "PRODUTO.PROCOD",
