@@ -20,8 +20,9 @@ processamento).
    etapa e contagem; **cancelar** a qualquer momento (o arquivo parcial é apagado).
 
 ### Resultado
-- Nome `Migracao_<NomeDoBanco>_<AAAA-MM-DD_HHMM>.xlsx` (hora no nome para nunca
-  sobrescrever outra geração).
+- Nome fixo por template (D51): `TEMPLATE MERCADORIAS.XLSX`, `TEMPLATE CLIENTES.XLSX`,
+  `TEMPLATE CONTAS A PAGAR.XLSX`, `TEMPLATE CONTAS A RECEBER.XLSX`. Cada geração fica
+  numa pasta própria da sessão, então nada é sobrescrito.
 - Linhas gravadas, linhas não incluídas, células preenchidas, tempo.
 - Selos **arquivo conferido** e **template original intacto**.
 - **Baixar planilha** (vai para a pasta de downloads do navegador).

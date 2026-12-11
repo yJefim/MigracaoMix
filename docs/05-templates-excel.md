@@ -5,9 +5,9 @@
 1. O upload grava o arquivo na pasta da sessão como `template_original.xlsx`
    (somente leitura) e registra seu SHA-256.
 2. Análise e escrita acontecem em uma **cópia byte a byte** (`template_trabalho.xlsx`).
-3. A planilha final recebe nome novo:
-   `Migracao_NomeDoBanco_AAAA-MM-DD_HHMM.xlsx` (a hora evita sobrescrever gerações do
-   mesmo dia).
+3. A planilha final recebe o nome fixo do template (campo `arquivo_saida` do
+   catálogo), por exemplo `TEMPLATE MERCADORIAS.XLSX`. Template enviado pelo usuário:
+   `TEMPLATE <NOME DO ARQUIVO>.XLSX`. O original nunca é sobrescrito (D51).
 4. Ao final, o hash do original é conferido.
 
 ## 5.2 Inventário do template

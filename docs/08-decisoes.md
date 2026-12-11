@@ -54,6 +54,7 @@
 | D48 | "Só o primeiro registro" pode ser encadeado (tabela ligada a outra "só o primeiro"), numa única subconsulta | IMPOSTOS_FEDERAIS depende de IMPOSTOS_FEDERAIS_PRODUTOS |
 | D49 | Código de barras: só números (remove letras e símbolos) e zeros à esquerda até o próximo padrão (8, 13 ou 14); sem números → vazio; mais de 14 → inconsistência | Pedido do usuário |
 | D50 | Sem tela de código: a página servida pelo agente em 127.0.0.1/localhost já vem com o token de acesso (só para Host local, `no-store`); o código fica só para interface hospedada fora do agente | Pedido do usuário; mantém a API protegida contra outros sites |
+| D51 | Planilha gerada com nome fixo por template: `TEMPLATE MERCADORIAS.XLSX`, `TEMPLATE CLIENTES.XLSX`, `TEMPLATE CONTAS A PAGAR.XLSX`, `TEMPLATE CONTAS A RECEBER.XLSX` (substitui `Migracao_<Banco>_<Data>.xlsx` da especificação) | Pedido do usuário |
 
 ## Decisões pendentes (premissas provisórias)
 

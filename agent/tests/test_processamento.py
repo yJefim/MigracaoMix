@@ -18,9 +18,28 @@ from app.main import create_app
 from tests.fb_helpers import CLIENT, create_syspdv_db
 
 
-def test_nome_do_arquivo():
-    assert nome_arquivo("SYSPDV_SRV.FDB", datetime(2026, 12, 11, 9, 5)) == "Migracao_SYSPDV_SRV_2026-12-11_0905.xlsx"
-    assert nome_arquivo("C:/x/Loja São João (1).fdb", datetime(2026, 1, 2, 3, 4)) == "Migracao_Loja_S_o_Jo_o_1_2026-01-02_0304.xlsx"
+def _tpl(library_id=None, file_name="x.xlsx"):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(library_id=library_id, stored=SimpleNamespace(file_name=file_name))
+
+
+@pytest.mark.parametrize(
+    ("modelo", "esperado"),
+    [
+        ("mercadorias", "TEMPLATE MERCADORIAS.XLSX"),
+        ("clientes", "TEMPLATE CLIENTES.XLSX"),
+        ("contas_a_pagar", "TEMPLATE CONTAS A PAGAR.XLSX"),
+        ("contas_a_receber", "TEMPLATE CONTAS A RECEBER.XLSX"),
+    ],
+)
+def test_nome_do_arquivo_da_biblioteca(modelo, esperado):
+    assert nome_arquivo(_tpl(modelo)) == esperado
+
+
+def test_nome_do_arquivo_de_template_enviado():
+    assert nome_arquivo(_tpl(file_name="Produtos Loja.xlsx")) == "TEMPLATE PRODUTOS LOJA.XLSX"
+    assert nome_arquivo(_tpl(file_name="template mercadorias.xlsx")) == "TEMPLATE MERCADORIAS.XLSX"
 
 
 pytestmark_fb = pytest.mark.skipif(not CLIENT.ok, reason="fbclient não disponível neste ambiente")
@@ -82,7 +101,7 @@ def test_gerar_planilha(api):
     p = rodar(api, modo="gerar")
     assert p["estado"] == "concluido", p["erro"]
     res = p["resultado"]
-    assert re.fullmatch(r"Migracao_SYSPDV_SRV_\d{4}-\d{2}-\d{2}_\d{4}\.xlsx", res["arquivo"])
+    assert res["arquivo"] == "TEMPLATE MERCADORIAS.XLSX"
     assert res["linhas_gravadas"] == 3 and res["linhas_puladas"] == 0
     assert (res["primeira_linha"], res["ultima_linha"]) == (3, 5)
     assert res["conferencia_ok"] and res["original_intacto"]
@@ -90,7 +109,7 @@ def test_gerar_planilha(api):
 
     r = api.get("/api/processing/arquivo")
     assert r.status_code == 200
-    assert res["arquivo"] in r.headers["content-disposition"]
+    assert "TEMPLATE%20MERCADORIAS.XLSX" in r.headers["content-disposition"]
     ws = openpyxl.load_workbook(io.BytesIO(r.content))["Mercadorias"]
     assert ws["A1"].value == "COLUNA"
     assert [ws[f"B{n}"].value for n in (3, 4, 5)] == ["0001", "0002", "0003"]

@@ -29,6 +29,7 @@ class ModeloBiblioteca:
     arquivo: str
     descricao: str
     sha256: str
+    arquivo_saida: str = ""  # nome fixo da planilha gerada (ex.: TEMPLATE MERCADORIAS.XLSX)
 
     @property
     def caminho(self) -> Path:

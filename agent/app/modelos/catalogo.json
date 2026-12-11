@@ -5,28 +5,32 @@
       "nome": "Mercadorias",
       "arquivo": "mercadorias.xlsx",
       "descricao": "Cadastro de mercadorias: códigos, preços, tributação, estoque e grade.",
-      "sha256": "da19913f6af263451369e509fad455ea4a9f1b8beb733fd8f958de99a84a2062"
+      "sha256": "da19913f6af263451369e509fad455ea4a9f1b8beb733fd8f958de99a84a2062",
+      "arquivo_saida": "TEMPLATE MERCADORIAS.XLSX"
     },
     {
       "id": "clientes",
       "nome": "Clientes e Fornecedores",
       "arquivo": "clientes.xlsx",
       "descricao": "Cadastro de clientes e fornecedores: documentos, endereço e contatos.",
-      "sha256": "c6e1e07fd103af4aa28003ae4e015e9e4c44a8a7dc2041e268712480a985273d"
+      "sha256": "c6e1e07fd103af4aa28003ae4e015e9e4c44a8a7dc2041e268712480a985273d",
+      "arquivo_saida": "TEMPLATE CLIENTES.XLSX"
     },
     {
       "id": "contas_a_pagar",
       "nome": "Contas a Pagar",
       "arquivo": "contas_a_pagar.xlsx",
       "descricao": "Títulos a pagar: fornecedor, vencimento, valores e situação.",
-      "sha256": "c662ec9b374921f740e6686709fa745f95dc564c036351126d40938eadb37cb1"
+      "sha256": "c662ec9b374921f740e6686709fa745f95dc564c036351126d40938eadb37cb1",
+      "arquivo_saida": "TEMPLATE CONTAS A PAGAR.XLSX"
     },
     {
       "id": "contas_a_receber",
       "nome": "Contas a Receber",
       "arquivo": "contas_a_receber.xlsx",
       "descricao": "Títulos a receber: cliente, vencimento, valores e situação.",
-      "sha256": "05b5d7c0f5847fe7fc6af57f972d21305de8f963c027b6f6b94306938dcb2a8b"
+      "sha256": "05b5d7c0f5847fe7fc6af57f972d21305de8f963c027b6f6b94306938dcb2a8b",
+      "arquivo_saida": "TEMPLATE CONTAS A RECEBER.XLSX"
     }
   ]
 }

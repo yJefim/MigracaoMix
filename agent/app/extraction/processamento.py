@@ -26,6 +26,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+from app.excel.biblioteca import carregar_biblioteca
 from app.excel.service import TemplateState
 from app.excel.writer import conferir, gravar
 from app.firebird.driver import ReadOnlyConnection
@@ -69,11 +70,20 @@ class Cancelado(Exception):
     pass
 
 
-def nome_arquivo(banco: str, agora: datetime | None = None) -> str:
-    """Migracao_<NomeDoBanco>_<AAAA-MM-DD_HHMM>.xlsx — só letras, números e _ -."""
-    agora = agora or datetime.now()
-    base = re.sub(r"[^A-Za-z0-9_-]+", "_", Path(banco).stem).strip("_") or "Banco"
-    return f"Migracao_{base}_{agora:%Y-%m-%d_%H%M}.xlsx"
+def nome_arquivo(template: TemplateState) -> str:
+    """Nome da planilha gerada.
+
+    Template da biblioteca → nome fixo do catálogo (``TEMPLATE MERCADORIAS.XLSX``).
+    Template enviado → ``TEMPLATE <NOME DO ARQUIVO ENVIADO>.XLSX``.
+    """
+    if template.library_id:
+        modelo = carregar_biblioteca().get(template.library_id)
+        if modelo and modelo.arquivo_saida:
+            return modelo.arquivo_saida
+    base = Path(template.stored.file_name or "").stem
+    base = re.sub(r"[^\w -]+", " ", base, flags=re.UNICODE).strip().upper()
+    base = re.sub(r"^TEMPLATE\s*", "", base).strip() or "MIGRACAO"
+    return f"TEMPLATE {base}.XLSX"
 
 
 @dataclass
@@ -264,9 +274,10 @@ class Processamento:
         self.estado = Estado.GRAVANDO
         a_gravar = [l for i, l in enumerate(linhas) if not (self.pular_linhas_com_erro and i in com_erro)]
         self.total, self.processados = len(a_gravar), 0
-        self.arquivo = pasta_saida / nome_arquivo(banco)
-        if self.arquivo.exists():  # nunca sobrescrever outra geração
-            self.arquivo = self.arquivo.with_name(f"{self.arquivo.stem}_{self.id[:4]}.xlsx")
+        # Pasta própria por geração: o nome é sempre o mesmo e nada é sobrescrito.
+        destino = pasta_saida / self.id
+        destino.mkdir(parents=True, exist_ok=True)
+        self.arquivo = destino / nome_arquivo(template)
 
         def progresso(n: int) -> None:
             self.processados = n
