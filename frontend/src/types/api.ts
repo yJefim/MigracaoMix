@@ -350,3 +350,61 @@ export interface SavedMapping {
   template: string | null;
   salvo_em: string | null;
 }
+
+// ---------------------------------------------------------------- processamento (Fase 6)
+export interface ProcessingExample {
+  linha: number;
+  registro: string;
+  mensagem: string;
+}
+
+export interface ProcessingVariable {
+  chave: string;
+  coluna: string;
+  cabecalho: string;
+  preenchida: boolean;
+  erros: number;
+  avisos: number;
+  ajustes: number;
+  exemplos: ProcessingExample[];
+}
+
+export interface ProcessingSummary {
+  linhas: number;
+  linhas_com_erro: number;
+  linhas_com_aviso: number;
+  duplicados: { chave: string; cabecalho: string; valores_repetidos: number; linhas: number }[];
+  colunas_preenchidas: number;
+  colunas_template: number;
+  por_variavel: ProcessingVariable[];
+  tempo_ms?: number;
+}
+
+export interface ProcessingResult {
+  arquivo: string;
+  tamanho: number;
+  linhas_gravadas: number;
+  linhas_puladas: number;
+  primeira_linha: number;
+  ultima_linha: number;
+  celulas: number;
+  conferencia_ok: boolean;
+  problemas_conferencia: string[];
+  original_intacto: boolean;
+}
+
+export interface Processing {
+  id: string;
+  modo: 'analisar' | 'gerar';
+  pular_linhas_com_erro: boolean;
+  estado: 'na_fila' | 'lendo' | 'transformando' | 'gravando' | 'conferindo' | 'concluido' | 'cancelado' | 'erro';
+  etapa: string;
+  progresso: number;
+  total: number;
+  processados: number;
+  iniciado_em: string;
+  concluido_em: string | null;
+  erro: string | null;
+  resumo: ProcessingSummary | null;
+  resultado: ProcessingResult | null;
+}

@@ -5,10 +5,8 @@ import { ConexaoPage } from '../pages/ConexaoPage';
 import { ExploradorPage } from '../pages/ExploradorPage';
 import { TemplatePage } from '../pages/TemplatePage';
 import { MapeamentoPage } from '../pages/MapeamentoPage';
-import {
-  ProcessamentoPage,
-  ResultadoPage,
-} from '../pages/StepPages';
+import { ProcessamentoPage } from '../pages/ProcessamentoPage';
+import { ResultadoPage } from '../pages/ResultadoPage';
 import { useAppStore } from '../store/app';
 import { Layout } from './Layout';
 

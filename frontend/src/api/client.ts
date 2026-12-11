@@ -24,6 +24,7 @@ import type {
   Mapping,
   MappingState,
   PreviewResult,
+  Processing,
   SavedMapping,
   SourceSystem,
   Suggestions,
@@ -145,7 +146,34 @@ export const api = {
     request<MappingState>(`/api/mapping/salvos/${encodeURIComponent(id)}/carregar`, { method: 'POST' }),
   deleteSavedMapping: (id: string) =>
     request<{ excluido: boolean }>(`/api/mapping/salvos/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  // Processamento
+  startProcessing: (modo: 'analisar' | 'gerar', pular_linhas_com_erro = false) =>
+    request<Processing>('/api/processing', { method: 'POST', body: JSON.stringify({ modo, pular_linhas_com_erro }) }),
+  processing: () => request<{ processamento: Processing | null }>('/api/processing'),
+  cancelProcessing: () => request<{ cancelando: boolean }>('/api/processing/cancelar', { method: 'POST' }),
   removeTemplate: () => request<{ removed: boolean }>('/api/template', { method: 'DELETE' }),
   setSelection: (tables: string[]) =>
     request<{ tables: string[] }>('/api/schema/selection', { method: 'PUT', body: JSON.stringify({ tables }) }),
 };
+
+
+/** Baixa a planilha gerada (com o token de pareamento) e salva com o nome do arquivo. */
+export async function downloadGeneratedFile(): Promise<string> {
+  const token = useAppStore.getState().token;
+  const response = await fetch(`${AGENT_URL}/api/processing/arquivo`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) throw new ApiError(response.status, 'Planilha não disponível para download.');
+  const disposition = response.headers.get('content-disposition') ?? '';
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+  const nome = match ? decodeURIComponent(match[1]) : 'Migracao.xlsx';
+  const url = URL.createObjectURL(await response.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nome;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return nome;
+}

@@ -19,6 +19,7 @@ import {
 } from '@mantine/core';
 import {
   IconAlertTriangle,
+  IconArrowRight,
   IconChevronDown,
   IconFileSpreadsheet,
   IconInfoCircle,
@@ -26,6 +27,7 @@ import {
   IconReplace,
 } from '@tabler/icons-react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCurrentSession } from '../features/session/hooks';
 import { NewImportButton } from '../features/session/NewImportButton';
 import { useChooseSheet, useRemoveTemplate, useTemplate } from '../features/template/hooks';
@@ -71,6 +73,7 @@ function Loaded({ state, sessionId }: { state: TemplateState; sessionId: string 
   const remove = useRemoveTemplate(sessionId);
   const { sheet } = state;
   const [details, setDetails] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <>
@@ -149,7 +152,8 @@ function Loaded({ state, sessionId }: { state: TemplateState; sessionId: string 
       ))}
       {choose.isError && <Alert color="red">{choose.error.message}</Alert>}
 
-      <Group>
+      <Group justify="space-between">
+        <Group>
         <Button
           variant="light"
           size="xs"
@@ -162,6 +166,10 @@ function Loaded({ state, sessionId }: { state: TemplateState; sessionId: string 
         <Text size="xs" c="dimmed">
           O que é cada campo, regras de preenchimento e estrutura da planilha.
         </Text>
+        </Group>
+        <Button rightSection={<IconArrowRight size={18} />} onClick={() => navigate('/mapeamento')}>
+          Próximo: mapeamento
+        </Button>
       </Group>
 
       <Collapse expanded={details}>

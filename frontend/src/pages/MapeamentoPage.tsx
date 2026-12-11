@@ -1,5 +1,5 @@
 import { ActionIcon, Alert, Button, Card, Group, List, Loader, Menu, Modal, Select, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
-import { IconAlertTriangle, IconCheck, IconDeviceFloppy, IconFolderOpen, IconRefresh, IconTrash, IconX } from '@tabler/icons-react';
+import { IconAlertTriangle, IconArrowRight, IconCheck, IconDeviceFloppy, IconFolderOpen, IconRefresh, IconTrash, IconX } from '@tabler/icons-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useConnectionStatus } from '../features/connection/hooks';
@@ -243,6 +243,21 @@ export function MapeamentoPage() {
           />
           <OptionsCard mapping={draft} variables={variables} onChange={change} />
           <CheckCard hasErrors={erros.length > 0 || save.isPending} />
+          <Group justify="flex-end">
+            {erros.length > 0 && (
+              <Text size="sm" c="red">
+                Resolva {erros.length} pendência(s) do mapeamento para continuar.
+              </Text>
+            )}
+            <Button
+              size="md"
+              rightSection={<IconArrowRight size={18} />}
+              disabled={erros.length > 0 || save.isPending}
+              onClick={() => navigate('/processamento')}
+            >
+              Próximo: processamento
+            </Button>
+          </Group>
         </>
       )}
       {save.isError && <Alert color="red">{save.error.message}</Alert>}

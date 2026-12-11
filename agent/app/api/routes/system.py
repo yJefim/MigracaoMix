@@ -17,8 +17,8 @@ CAPABILITIES = {
     "explorador": {"available": True, "phase": 3},
     "template": {"available": True, "phase": 4},
     "mapeamento": {"available": True, "phase": 5},
-    "processamento": {"available": False, "phase": 6},
-    "resultado": {"available": False, "phase": 6},
+    "processamento": {"available": True, "phase": 6},
+    "resultado": {"available": True, "phase": 6},
 }
 
 

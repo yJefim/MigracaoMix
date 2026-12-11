@@ -46,6 +46,10 @@
 | D40 | Prévia mostra **todas** as colunas do template, na ordem do template; as sem origem ficam em branco | A prévia reflete exatamente a planilha que será gerada |
 | D41 | Células sem valor ficam **vazias** (nada é gravado), também na prévia | Pedido do usuário: nenhum caractere nos campos não preenchidos |
 | D42 | Preço, custo e estoque com **2 casas** e arredondamento comercial; gravados como número, exibidos com vírgula | As colunas H, L e M do template já têm formato `0,00`; número permite cálculo e ordenação no Excel |
+| D43 | Verificar dados (sem gravar) antes de gerar; linhas com erro gravadas por padrão, com opção de não incluir | O usuário decide com o relatório na mão |
+| D44 | Células novas recebem o estilo da coluna do template | O openpyxl não aplica o estilo de coluna sozinho |
+| D45 | Arquivo com data e hora no nome; gerar de novo apaga a planilha anterior da importação | Nunca sobrescrever outra geração nem acumular arquivos |
+| D46 | Botão "Próximo" ao fim de cada etapa | Pedido do usuário: avançar sem procurar no menu |
 
 ## Decisões pendentes (premissas provisórias)
 

@@ -10,8 +10,8 @@ limitações e **pausa para validação** antes da próxima. O relatório de cad
 | 2 | Agente local e conexão real com Firebird 2.5 | Entregue |
 | 3 | Exploração de tabelas e campos | Entregue |
 | 4 | Importação e leitura do template Excel | Entregue (biblioteca com 4 templates) |
-| 5 | Mapeamento de campos e relacionamentos | **Entregue — aguardando teste no SysPDV** |
-| 6 | Extração dos dados e geração da planilha | Pendente |
+| 5 | Mapeamento de campos e relacionamentos | Entregue (SysPDV com mapeamento padrão) |
+| 6 | Extração dos dados e geração da planilha | **Entregue — aguardando teste no SysPDV** |
 | 7 | Limpeza de sessões, segurança e testes | Pendente |
 | 8 | Publicação e acesso remoto | Pendente |
 
