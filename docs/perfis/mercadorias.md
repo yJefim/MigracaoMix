@@ -1,4 +1,4 @@
-# Variáveis do template Mercadorias (versão 3)
+# Variáveis do template Mercadorias (versão 4)
 
 Gerado a partir de `agent/app/perfis/mercadorias.json` (fonte oficial). Cabeçalhos e descrições foram copiados do próprio template; obrigatoriedade e regras de preenchimento foram definidas pelo usuário em 11/12/2026.
 
@@ -22,12 +22,12 @@ Gerado a partir de `agent/app/perfis/mercadorias.json` (fonte oficial). Cabeçal
 | E | embalagem | `embalagem` | texto | **sim** | até 6 caracteres; vazio → **UN** | Obrigatório. Sem embalagem na origem, preenche com UN. |
 | F | ncm | `ncm` | texto | **sim** | 8 dígitos; completa com zeros até 8 | Obrigatório. Código numérico de 8 dígitos; quando vier com menos, completa com zeros à esquerda. |
 | G | cest | `cest` | texto | não | 7 dígitos | Opcional. Quando informado, 7 dígitos. |
-| H | preço | `preco` | numero | **sim** | sempre 2 casas; ≥ 0 | Obrigatório. Sempre com 2 casas decimais (12 vira 12,00); valores com mais casas são arredondados. |
+| H | preço | `preco` | numero | **sim** | sempre 2 casas; ≥ 0 | Obrigatório. Sempre com 2 casas decimais e vírgula (12 vira 12,00); valores com mais casas são arredondados. |
 | I | cst | `cst` | texto | **sim** | 2 dígitos; completa com zeros até 2; converte CSOSN → CST | Obrigatório. Se a origem trouxer CSOSN (Simples Nacional), a migração mostra os CSOSNs encontrados (ex.: 102, 500, 900) para escolher o CST de cada um. |
 | J | Solicitar Balança | `solicitar_balanca` | logico | **sim** | T \| F; vazio → **F** | Usa o campo de balança da origem, se existir (S/N, 1/0 e Sim/Não viram T/F). Sem esse campo, preenche com F. |
 | K | Exportar p/ Balança | `exportar_balanca` | logico | **sim** | T \| F; vazio → **F** | Usa o campo de balança da origem, se existir (S/N, 1/0 e Sim/Não viram T/F). Sem esse campo, preenche com F. |
 | L | custo unitário | `custo_unitario` | numero | não | sempre 2 casas; ≥ 0 | Opcional. Quando informado, sempre com 2 casas decimais. Em mercadorias com grade, só nas variações. |
-| M | estoque | `estoque` | numero | não | até 3 casas; envio opcional | Opcional. Na migração, você escolhe se envia o estoque ou deixa a coluna vazia. Em mercadorias com grade, só nas variações. |
+| M | estoque | `estoque` | numero | não | sempre 2 casas; envio opcional | Opcional. Sempre com 2 casas decimais (arredondamento comercial). Na migração, você escolhe se envia o estoque ou deixa a coluna vazia. Em mercadorias com grade, só nas variações. |
 | N | referência | `referencia` | texto | não |  |  |
 | O | seção | `secao` | texto | **sim** | vazio → **GERAL** | Obrigatório. Sem seção na origem, preenche com GERAL. |
 | P | grupo | `grupo` | texto | não | vazio = grupo GERAL |  |
@@ -89,7 +89,7 @@ Quando o sistema de origem usa CSOSN (Simples Nacional), a etapa de mapeamento l
 3. CSOSN → CST pela tabela escolhida.
 4. Vazio → numeração (código) ou valor padrão (UN, GERAL, F).
 5. Zeros à esquerda (NCM 8 dígitos, CST 2 dígitos).
-6. Casas fixas (preço e custo com 2 casas, arredondamento comercial).
+6. Casas fixas (preço, custo e estoque com 2 casas, arredondamento comercial; exibidos com vírgula).
 7. Validação final — o que sobrar aparece como inconsistência antes de gerar.
 
 ## Ponto a confirmar

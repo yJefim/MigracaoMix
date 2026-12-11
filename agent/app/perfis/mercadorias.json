@@ -1,7 +1,7 @@
 {
   "id": "mercadorias",
   "nome": "Mercadorias",
-  "versao": 3,
+  "versao": 4,
   "aba": "Mercadorias",
   "linha_cabecalho": 1,
   "linha_inicio_dados": 3,
@@ -11,7 +11,8 @@
     "Obrigatórias: código, descrição, embalagem, NCM, preço, CST, solicitar balança, exportar balança e seção. Da coluna R (marca) até AW, tudo é opcional.",
     "Valores padrão quando a origem vem vazia: código numerado a partir de 1, embalagem UN, seção GERAL, balança F.",
     "Mercadorias com grade: uma linha \"Principal\" e linhas \"Variação\" com o mesmo Grupo da grade. Preço, custo e estoque somente nas variações.",
-    "Códigos (EAN, NCM, CEST, CST, CPF/CNPJ) são gravados como texto para preservar zeros à esquerda."
+    "Códigos (EAN, NCM, CEST, CST, CPF/CNPJ) são gravados como texto para preservar zeros à esquerda.",
+    "Preço, custo e estoque: número com 2 casas decimais (arredondamento comercial), exibido com vírgula; as colunas H, L e M do template já têm formato 0,00."
   ],
   "variaveis": [
     {
@@ -108,7 +109,7 @@
         "casas_decimais": 2,
         "minimo": "0"
       },
-      "observacao": "Obrigatório. Sempre com 2 casas decimais (12 vira 12,00); valores com mais casas são arredondados.",
+      "observacao": "Obrigatório. Sempre com 2 casas decimais e vírgula (12 vira 12,00); valores com mais casas são arredondados.",
       "casas_fixas": 2
     },
     {
@@ -182,10 +183,11 @@
       "tipo": "numero",
       "obrigatorio": false,
       "regras": {
-        "casas_decimais": 3
+        "casas_decimais": 2
       },
-      "observacao": "Opcional. Na migração, você escolhe se envia o estoque ou deixa a coluna vazia. Em mercadorias com grade, só nas variações.",
-      "envio_opcional": true
+      "observacao": "Opcional. Sempre com 2 casas decimais (arredondamento comercial). Na migração, você escolhe se envia o estoque ou deixa a coluna vazia. Em mercadorias com grade, só nas variações.",
+      "envio_opcional": true,
+      "casas_fixas": 2
     },
     {
       "chave": "referencia",

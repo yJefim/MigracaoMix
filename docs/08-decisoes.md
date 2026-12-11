@@ -44,6 +44,8 @@
 | D38 | Detalhes do template (campos e regras) atrás do botão "Ver detalhes do template" | A tela fica enxuta; quem precisa entender o template abre |
 | D39 | Explorador retirado do menu (código mantido) | Com o mapeamento padrão por sistema, não é necessário no fluxo atual |
 | D40 | Prévia mostra **todas** as colunas do template, na ordem do template; as sem origem ficam em branco | A prévia reflete exatamente a planilha que será gerada |
+| D41 | Células sem valor ficam **vazias** (nada é gravado), também na prévia | Pedido do usuário: nenhum caractere nos campos não preenchidos |
+| D42 | Preço, custo e estoque com **2 casas** e arredondamento comercial; gravados como número, exibidos com vírgula | As colunas H, L e M do template já têm formato `0,00`; número permite cálculo e ordenação no Excel |
 
 ## Decisões pendentes (premissas provisórias)
 

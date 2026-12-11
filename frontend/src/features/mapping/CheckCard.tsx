@@ -137,14 +137,8 @@ function PreviewTd({ cell }: { cell: PreviewCell }) {
       : cell.ajustes.length
         ? 'var(--mantine-color-blue-0)'
         : undefined;
-  const content =
-    cell.valor === null || cell.valor === '' ? (
-      <Text span size="xs" c="dimmed">
-        —
-      </Text>
-    ) : (
-      String(cell.valor)
-    );
+  // Vazio na prévia = célula vazia na planilha (nada é gravado).
+  const content = cell.valor === null || cell.valor === '' ? '' : String(cell.valor);
   return (
     <Table.Td style={{ background: bg, maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis' }}>
       {msgs.length ? (

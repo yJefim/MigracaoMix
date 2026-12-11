@@ -180,17 +180,17 @@ def test_previa_aplica_as_regras_de_mercadorias(api):
     d, linhas = previa(api)
     assert len(linhas) == 5
     arroz, banana, acucar = linhas[0], linhas[1], linhas[2]
-    assert arroz["preco"]["valor"] == "12.90"
+    assert arroz["preco"]["valor"] == "12,90"
     assert arroz["cst"]["valor"] == "00" and arroz["cst"]["ajustes"] == ["CSOSN 102 convertido para CST 00"]
     assert arroz["solicitar_balanca"]["valor"] == "F" and banana["solicitar_balanca"]["valor"] == "T"
     assert arroz["exportar_balanca"]["valor"] == "F"  # sem campo na origem → F
     assert arroz["secao"]["valor"] == "MERCEARIA" and banana["secao"]["valor"] == "HORTIFRUTI"
     assert banana["ncm"]["valor"] == "08039000"
-    assert banana["preco"]["valor"] == "5.00"
+    assert banana["preco"]["valor"] == "5,00"
     assert acucar["descricao"]["valor"] == "AÇÚCAR 1KG"
     assert acucar["embalagem"]["valor"] == "UN"  # vazio → UN
     assert acucar["secao"]["valor"] == "GERAL"  # sem seção → GERAL
-    assert acucar["preco"]["valor"] == "3.46"
+    assert acucar["preco"]["valor"] == "3,46"
     assert acucar["cst"]["valor"] == "60"
     assert linhas[4]["cst"]["valor"] == "60"  # CST normal mantido
     assert d["resumo"]["ncm"]["ajustes"] == 2
@@ -224,7 +224,7 @@ def test_estoque_opcional(api):
     campos = {**CAMPOS, "estoque": campo("ESTOQUE", "QTD")}
     mapear(api, juncoes=[JUNCAO_SECAO, estoque], campos=campos)
     _, linhas = previa(api)
-    assert linhas[0]["estoque"]["valor"] == "10.5"
+    assert linhas[0]["estoque"]["valor"] == "10,50"
     mapear(api, juncoes=[JUNCAO_SECAO, estoque], campos=campos, envio={"estoque": False})
     _, linhas = previa(api)
     assert linhas[0]["estoque"]["valor"] is None

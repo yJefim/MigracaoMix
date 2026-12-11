@@ -133,8 +133,10 @@ def test_encontrar_csosn_nos_dados():
 
 
 # ----------------------------------------------------------------------------- estoque
-def test_estoque_enviado_por_padrao():
-    assert ap("estoque", Decimal("10.5")).valor == Decimal("10.5")
+def test_estoque_enviado_por_padrao_com_duas_casas():
+    assert str(ap("estoque", Decimal("10.5")).valor) == "10.50"
+    assert str(ap("estoque", Decimal("3.456")).valor) == "3.46"
+    assert str(ap("estoque", "2.345").valor) == "2.35"  # arredondamento comercial
 
 
 def test_estoque_nao_enviado_quando_desmarcado():

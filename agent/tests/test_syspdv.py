@@ -180,14 +180,14 @@ def test_validacao_e_previa_do_syspdv(syspdv):
     arroz, sabao, sem_secao = linhas
     assert arroz["codigo"] == "0001" and arroz["descricao"] == "ARROZ TIPO 1 5KG"
     assert arroz["gtin_ean"] == "7891000100103"  # primeiro código de barras
-    assert arroz["preco"] == "24.90" and arroz["custo_unitario"] == "18.35"
+    assert arroz["preco"] == "24,90" and arroz["custo_unitario"] == "18,35"
     assert arroz["cst"] == "00"  # CSOSN 102 convertido
     assert arroz["solicitar_balanca"] == "F" and sabao["solicitar_balanca"] == "T"
     assert sabao["exportar_balanca"] == "T"
     assert arroz["secao"] == "MERCEARIA" and arroz["grupo"] == "GRÃOS" and arroz["subgrupo"] == "ARROZ"
     assert sabao["grupo"] == "SABÕES" and sabao["subgrupo"] == "EM PÓ"  # chave composta certa
     assert arroz["cst_pis_cofins"] == "01" and sabao["cst_pis_cofins"] is None  # só se tiver
-    assert arroz["estoque"] == "12.5" and sem_secao["estoque"] is None
+    assert arroz["estoque"] == "12,50" and sem_secao["estoque"] is None
     assert sabao["embalagem"] == "UN" and sabao["ncm"] == "03402209"
     assert sem_secao["secao"] == "GERAL" and sem_secao["gtin_ean"] == "78910001"
     assert sabao["gtin_ean"] is None

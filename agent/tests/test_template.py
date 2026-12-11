@@ -173,7 +173,7 @@ P = carregar_perfis()["mercadorias"]
         ("preco", "12.905", ["aviso"]),
         ("preco", -1, ["erro"]),
         ("preco", "abc", ["erro"]),
-        ("estoque", "10.125", []),
+        ("estoque", "10.125", ["aviso"]),  # 2 casas: será arredondado
         ("dias_validade", "30", []),
         ("dias_validade", "30.5", ["erro"]),
         ("solicitar_balanca", "T", []),

@@ -140,7 +140,7 @@ def previa(conn: ReadOnlyConnection, schema: Schema, m: Mapeamento, variaveis: l
             resumo[v.chave]["avisos"] += bool(avisos)
             resumo[v.chave]["ajustes"] += bool(r.ajustes)
             celulas.append(
-                {"valor": to_display(r.valor, scale=v.casas_fixas), "erros": erros, "avisos": avisos, "ajustes": r.ajustes}
+                {"valor": _exibir(v, r.valor), "erros": erros, "avisos": avisos, "ajustes": r.ajustes}
             )
         linhas.append(celulas)
     return {
@@ -153,6 +153,16 @@ def previa(conn: ReadOnlyConnection, schema: Schema, m: Mapeamento, variaveis: l
         "sql": cons.com_limite(limite),
         "tempo_ms": round((time.perf_counter() - inicio) * 1000),
     }
+
+
+def _exibir(v: Variavel, valor):
+    """Valor como aparecerá na planilha: vazio é vazio; números com vírgula decimal."""
+    if valor is None or valor == "":
+        return None
+    exibido = to_display(valor, scale=v.casas_fixas)
+    if v.tipo in ("numero", "inteiro") and isinstance(exibido, str):
+        return exibido.replace(".", ",")
+    return exibido
 
 
 def _indice_coluna(letra: str) -> int:
