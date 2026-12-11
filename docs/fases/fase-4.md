@@ -94,6 +94,16 @@ Dependências novas (todas com pacote para Windows 32 bits, conferido): `openpyx
 - A escrita na planilha (Fase 6) ainda não existe; o openpyxl não aplica sozinho o
   estilo de coluna do template às células novas — isso será tratado na geração.
 
-## Pontos a confirmar
+## Atualização: regras de Mercadorias definidas pelo usuário (perfil versão 2)
 
-Ver o fim de [`docs/perfis/mercadorias.md`](../perfis/mercadorias.md).
+- Obrigatórias: código, descrição, embalagem, NCM, CEST, preço, CST, solicitar e
+  exportar balança, seção. Da coluna R até AW, tudo opcional.
+- Código vazio → numeração a partir de 1 (pulando códigos usados); embalagem vazia → UN;
+  seção vazia → GERAL; balança sem campo na origem → F (S/N, 1/0, Sim/Não → T/F).
+- NCM completado com zeros à esquerda até 8 dígitos; CST até 2 dígitos.
+- Preço sempre com 2 casas (12 → 12,00); custo opcional, com 2 casas quando informado.
+- CSOSN encontrado na origem → tela de conversão para CST (na etapa de mapeamento).
+- Estoque com envio opcional, escolhido na migração.
+
+Motor de transformação em `agent/app/perfis/transformacao.py`, com 47 testes cobrindo
+cada regra. Tabela completa em [`docs/perfis/mercadorias.md`](../perfis/mercadorias.md).

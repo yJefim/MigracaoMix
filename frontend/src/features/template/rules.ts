@@ -20,11 +20,17 @@ export function describeRules(v: TemplateVariable): string[] {
     out.push('só dígitos');
   }
   if (r.tamanho_max) out.push(`até ${r.tamanho_max} caracteres`);
-  if (r.casas_decimais != null) out.push(`até ${r.casas_decimais} casas`);
+  if (v.casas_fixas != null) out.push(`sempre ${v.casas_fixas} casas`);
+  else if (r.casas_decimais != null) out.push(`até ${r.casas_decimais} casas`);
   if (r.minimo != null) out.push(`≥ ${Number(r.minimo).toLocaleString('pt-BR')}`);
   if (r.valores?.length) out.push(r.valores.join(' | '));
   if (r.separador) out.push(`vários, separados por "${r.separador}"`);
   if (r.unico) out.push('não pode repetir');
-  if (v.vazio_significa) out.push(`vazio = ${v.vazio_significa}`);
+  if (v.completar_zeros) out.push(`completa com zeros até ${v.completar_zeros}`);
+  if (v.conversao === 'csosn_cst') out.push('converte CSOSN → CST');
+  if (v.gerar_sequencia) out.push('vazio → numera 1, 2, 3…');
+  else if (v.padrao != null) out.push(`vazio → ${v.padrao}`);
+  else if (v.vazio_significa) out.push(`vazio = ${v.vazio_significa}`);
+  if (v.envio_opcional) out.push('envio opcional');
   return out;
 }

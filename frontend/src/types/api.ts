@@ -187,6 +187,12 @@ export interface TemplateVariable {
   regras: VariableRules;
   observacao: string | null;
   exemplo: string | null;
+  padrao?: string | null;
+  gerar_sequencia?: boolean;
+  completar_zeros?: number | null;
+  casas_fixas?: number | null;
+  conversao?: 'csosn_cst' | null;
+  envio_opcional?: boolean;
 }
 
 export interface TemplateState {

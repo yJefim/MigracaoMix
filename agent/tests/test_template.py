@@ -159,6 +159,7 @@ P = carregar_perfis()["mercadorias"]
     [
         ("descricao", "ARROZ 5KG", []),
         ("descricao", "  ", ["erro"]),
+        ("ncm", "", ["erro"]),
         ("gtin_ean", "7891000100103", []),
         ("gtin_ean", "78910001", []),
         ("gtin_ean", "789100010010", ["erro"]),  # 12 dígitos

@@ -17,6 +17,19 @@ const v = (regras: TemplateVariable['regras'], extra: Partial<TemplateVariable> 
 });
 
 describe('describeRules', () => {
+  it('descreve as transformações', () => {
+    expect(describeRules(v({ casas_decimais: 2, minimo: '0' }, { casas_fixas: 2 }))).toEqual(['sempre 2 casas', '≥ 0']);
+    expect(describeRules(v({ somente_digitos: true, comprimentos: [8] }, { completar_zeros: 8 }))).toEqual([
+      '8 dígitos',
+      'completa com zeros até 8',
+    ]);
+    expect(describeRules(v({}, { padrao: 'GERAL', vazio_significa: 'seção GERAL' }))).toEqual(['vazio → GERAL']);
+    expect(describeRules(v({ unico: true }, { gerar_sequencia: true }))).toEqual(['não pode repetir', 'vazio → numera 1, 2, 3…']);
+    expect(describeRules(v({}, { conversao: 'csosn_cst', envio_opcional: true }))).toEqual([
+      'converte CSOSN → CST',
+      'envio opcional',
+    ]);
+  });
   it('descreve códigos numéricos', () => {
     expect(describeRules(v({ somente_digitos: true, comprimentos: [8, 13, 14] }))).toEqual(['8/13/14 dígitos']);
   });

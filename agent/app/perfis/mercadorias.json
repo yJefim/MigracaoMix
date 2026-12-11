@@ -1,16 +1,17 @@
 {
   "id": "mercadorias",
   "nome": "Mercadorias",
-  "versao": 1,
+  "versao": 2,
   "aba": "Mercadorias",
   "linha_cabecalho": 1,
   "linha_inicio_dados": 3,
   "coluna_rotulos": "A",
   "observacoes": [
     "Os dados começam na linha 3 (a linha com a instrução \"Inseriar apartir desta linha...\"); a coluna A é só de rótulos e não recebe dados.",
+    "Obrigatórias: código, descrição, embalagem, NCM, CEST, preço, CST, solicitar balança, exportar balança e seção. Da coluna R (marca) até AW, tudo é opcional.",
+    "Valores padrão quando a origem vem vazia: código numerado a partir de 1, embalagem UN, seção GERAL, balança F.",
     "Mercadorias com grade: uma linha \"Principal\" e linhas \"Variação\" com o mesmo Grupo da grade. Preço, custo e estoque somente nas variações.",
-    "O template não tem linha OBRIGATÓRIO; somente a descrição foi marcada como obrigatória até confirmação.",
-    "Códigos (EAN, NCM, CEST, CST, CPF/CNPJ) devem ser gravados como texto para preservar zeros à esquerda."
+    "Códigos (EAN, NCM, CEST, CST, CPF/CNPJ) são gravados como texto para preservar zeros à esquerda."
   ],
   "variaveis": [
     {
@@ -19,8 +20,12 @@
       "cabecalho": "codigo",
       "descricao": "codigo",
       "tipo": "texto",
-      "obrigatorio": false,
-      "observacao": "Código interno da mercadoria no sistema de origem."
+      "obrigatorio": true,
+      "observacao": "Obrigatório. Se a mercadoria não tiver código na origem, é gerada uma numeração a partir de 1 (pulando códigos já usados por outras mercadorias).",
+      "regras": {
+        "unico": true
+      },
+      "gerar_sequencia": true
     },
     {
       "chave": "descricao",
@@ -46,7 +51,7 @@
           14
         ]
       },
-      "observacao": "Gravar como texto para não perder zeros à esquerda."
+      "observacao": "Opcional. Somente números, com 8, 13 ou 14 dígitos. Gravado como texto para não perder zeros à esquerda."
     },
     {
       "chave": "embalagem",
@@ -54,11 +59,12 @@
       "cabecalho": "embalagem",
       "descricao": "Sigla da embalagem com até 6 letras",
       "tipo": "texto",
-      "obrigatorio": false,
+      "obrigatorio": true,
       "regras": {
         "tamanho_max": 6
       },
-      "observacao": "Sigla da unidade, ex.: UN, KG, CX."
+      "observacao": "Obrigatório. Sem embalagem na origem, preenche com UN.",
+      "padrao": "UN"
     },
     {
       "chave": "ncm",
@@ -66,13 +72,15 @@
       "cabecalho": "ncm",
       "descricao": "NCM (8 digitos)",
       "tipo": "texto",
-      "obrigatorio": false,
+      "obrigatorio": true,
       "regras": {
         "somente_digitos": true,
         "comprimentos": [
           8
         ]
-      }
+      },
+      "completar_zeros": 8,
+      "observacao": "Obrigatório. Código numérico de 8 dígitos; quando vier com menos, completa com zeros à esquerda."
     },
     {
       "chave": "cest",
@@ -80,13 +88,14 @@
       "cabecalho": "cest",
       "descricao": "CEST(7 digitos)",
       "tipo": "texto",
-      "obrigatorio": false,
+      "obrigatorio": true,
       "regras": {
         "somente_digitos": true,
         "comprimentos": [
           7
         ]
-      }
+      },
+      "observacao": "Obrigatório (confirmar: muitos produtos não têm CEST)."
     },
     {
       "chave": "preco",
@@ -94,12 +103,13 @@
       "cabecalho": "preço",
       "descricao": "Preço com 2 casas decimais",
       "tipo": "numero",
-      "obrigatorio": false,
+      "obrigatorio": true,
       "regras": {
         "casas_decimais": 2,
         "minimo": "0"
       },
-      "observacao": "Em mercadorias com grade, só nas linhas de variação."
+      "observacao": "Obrigatório. Sempre com 2 casas decimais (12 vira 12,00); valores com mais casas são arredondados.",
+      "casas_fixas": 2
     },
     {
       "chave": "cst",
@@ -107,14 +117,16 @@
       "cabecalho": "cst",
       "descricao": "CST com 2 digitos",
       "tipo": "texto",
-      "obrigatorio": false,
+      "obrigatorio": true,
       "regras": {
         "somente_digitos": true,
         "comprimentos": [
           2
         ]
       },
-      "observacao": "CST do ICMS com 2 dígitos (zeros à esquerda)."
+      "observacao": "Obrigatório. Se a origem trouxer CSOSN (Simples Nacional), a migração mostra os CSOSNs encontrados (ex.: 102, 500, 900) para escolher o CST de cada um.",
+      "completar_zeros": 2,
+      "conversao": "csosn_cst"
     },
     {
       "chave": "solicitar_balanca",
@@ -122,14 +134,15 @@
       "cabecalho": "Solicitar Balança",
       "descricao": "T = Sim ou F=Não",
       "tipo": "logico",
-      "obrigatorio": false,
+      "obrigatorio": true,
       "regras": {
         "valores": [
           "T",
           "F"
         ]
       },
-      "observacao": "T = Sim, F = Não."
+      "observacao": "Usa o campo de balança da origem, se existir (S/N, 1/0 e Sim/Não viram T/F). Sem esse campo, preenche com F.",
+      "padrao": "F"
     },
     {
       "chave": "exportar_balanca",
@@ -137,14 +150,15 @@
       "cabecalho": "Exportar p/ Balança",
       "descricao": "T = Sim ou F=Não",
       "tipo": "logico",
-      "obrigatorio": false,
+      "obrigatorio": true,
       "regras": {
         "valores": [
           "T",
           "F"
         ]
       },
-      "observacao": "T = Sim, F = Não."
+      "observacao": "Usa o campo de balança da origem, se existir (S/N, 1/0 e Sim/Não viram T/F). Sem esse campo, preenche com F.",
+      "padrao": "F"
     },
     {
       "chave": "custo_unitario",
@@ -157,7 +171,8 @@
         "casas_decimais": 2,
         "minimo": "0"
       },
-      "observacao": "Em mercadorias com grade, só nas linhas de variação."
+      "observacao": "Opcional. Quando informado, sempre com 2 casas decimais. Em mercadorias com grade, só nas variações.",
+      "casas_fixas": 2
     },
     {
       "chave": "estoque",
@@ -169,7 +184,8 @@
       "regras": {
         "casas_decimais": 3
       },
-      "observacao": "Em mercadorias com grade, só nas linhas de variação."
+      "observacao": "Opcional. Na migração, você escolhe se envia o estoque ou deixa a coluna vazia. Em mercadorias com grade, só nas variações.",
+      "envio_opcional": true
     },
     {
       "chave": "referencia",
@@ -185,8 +201,10 @@
       "cabecalho": "seção",
       "descricao": "Seção de mercadorias, deixe vazio para usar a seção GERAL",
       "tipo": "texto",
-      "obrigatorio": false,
-      "vazio_significa": "seção GERAL"
+      "obrigatorio": true,
+      "vazio_significa": "seção GERAL",
+      "padrao": "GERAL",
+      "observacao": "Obrigatório. Sem seção na origem, preenche com GERAL."
     },
     {
       "chave": "grupo",

@@ -24,6 +24,11 @@
 | D18 | Dados de Mercadorias a partir da **linha 3**; coluna A nunca recebe dados | A validação "Principal,Variação" do próprio template começa em AW3 |
 | D19 | Planilhas com macros recusadas | Risco de segurança e o openpyxl não as preserva |
 | D20 | Templates de exemplo versionados em `agent/tests/fixtures/templates` | São modelos vazios (sem dados de clientes) e garantem os testes |
+| D21 | Regras de Mercadorias definidas pelo usuário (perfil versão 2) | Ver `docs/perfis/mercadorias.md` |
+| D22 | Código vazio numerado a partir de 1, **pulando códigos já usados** | Evita código repetido quando só algumas mercadorias não têm código |
+| D23 | Preço/custo gravados como **número** com 2 casas; a coluna do template já tem formato `0.00` | O Excel mostra 12,00 e o valor continua numérico |
+| D24 | CSOSN → CST escolhido pelo usuário, com sugestão inicial | Cada cliente pode ter regra fiscal diferente |
+| D25 | CST completado com zeros até 2 dígitos | Origem pode guardar `0` em vez de `00` |
 
 ## Decisões pendentes (premissas provisórias)
 
@@ -35,5 +40,5 @@ Enquanto não houver resposta, o desenvolvimento segue com as premissas abaixo.
 | P2 | Bancos em uso por ERP/servidor ou arquivos avulsos? | Suportar os dois; cópia de trabalho quando o arquivo não estiver em uso |
 | P3 | Volume típico por planilha | Até ~200 mil linhas com openpyxl; acima disso, avaliar plano B |
 | P4 | Amostras reais (`.FDB` e templates) | **Recebidos:** `SYSPDV_SRV.FDB` e 4 templates (Mercadorias, Clientes, Contas a Pagar, Contas a Receber) |
-| P6 | Obrigatoriedade das colunas de Mercadorias | Só `descricao` até confirmação (ver `docs/perfis/mercadorias.md`) |
+| P6 | Obrigatoriedade das colunas de Mercadorias | **Resolvida** (D21). Falta confirmar CEST obrigatório |
 | P5 | Interface servida pelo agente como caminho principal | **Resolvida** → D12 |

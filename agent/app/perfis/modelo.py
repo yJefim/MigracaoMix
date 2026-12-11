@@ -49,9 +49,17 @@ class Variavel(BaseModel):
     descricao: str | None = None
     tipo: Tipo = "texto"
     obrigatorio: bool = False
-    vazio_significa: str | None = None
+    vazio_significa: str | None = None  # o que o sistema de destino faz com a célula vazia
     regras: Regras = Field(default_factory=Regras)
     observacao: str | None = None
+
+    # ---- transformações aplicadas na geração (ver transformacao.py)
+    padrao: str | None = None  # valor gravado quando a origem vem vazia ou não foi mapeada
+    gerar_sequencia: bool = False  # numera 1, 2, 3… quando a origem vem vazia
+    completar_zeros: int | None = None  # zeros à esquerda até N dígitos (ex.: NCM 8)
+    casas_fixas: int | None = None  # arredonda e grava sempre com N casas (ex.: preço 2)
+    conversao: Literal["csosn_cst"] | None = None  # CSOSN → CST escolhido pelo usuário
+    envio_opcional: bool = False  # o usuário escolhe na migração se envia (ex.: estoque)
 
 
 class PerfilTemplate(BaseModel):

@@ -1,34 +1,35 @@
-# Variáveis do template Mercadorias
+# Variáveis do template Mercadorias (versão 2)
 
-Gerado a partir de `agent/app/perfis/mercadorias.json` (fonte oficial). Cabeçalhos e descrições foram copiados do próprio template.
+Gerado a partir de `agent/app/perfis/mercadorias.json` (fonte oficial). Cabeçalhos e descrições foram copiados do próprio template; obrigatoriedade e regras de preenchimento foram definidas pelo usuário em 11/12/2026.
 
 - Aba: **Mercadorias** · cabeçalho na linha 1 · dados a partir da linha **3** · coluna A só de rótulos
 
 ## Observações
 
 - Os dados começam na linha 3 (a linha com a instrução "Inseriar apartir desta linha..."); a coluna A é só de rótulos e não recebe dados.
+- Obrigatórias: código, descrição, embalagem, NCM, CEST, preço, CST, solicitar balança, exportar balança e seção. Da coluna R (marca) até AW, tudo é opcional.
+- Valores padrão quando a origem vem vazia: código numerado a partir de 1, embalagem UN, seção GERAL, balança F.
 - Mercadorias com grade: uma linha "Principal" e linhas "Variação" com o mesmo Grupo da grade. Preço, custo e estoque somente nas variações.
-- O template não tem linha OBRIGATÓRIO; somente a descrição foi marcada como obrigatória até confirmação.
-- Códigos (EAN, NCM, CEST, CST, CPF/CNPJ) devem ser gravados como texto para preservar zeros à esquerda.
+- Códigos (EAN, NCM, CEST, CST, CPF/CNPJ) são gravados como texto para preservar zeros à esquerda.
 
 ## Variáveis
 
 | Coluna | Cabeçalho | Variável | Tipo | Obrig. | Regras | Observação |
 |---|---|---|---|---|---|---|
-| B | codigo | `codigo` | texto | não |  | Código interno da mercadoria no sistema de origem. |
+| B | codigo | `codigo` | texto | **sim** | não pode repetir; vazio → numera 1, 2, 3… | Obrigatório. Se a mercadoria não tiver código na origem, é gerada uma numeração a partir de 1 (pulando códigos já usados por outras mercadorias). |
 | C | descrição | `descricao` | texto | **sim** |  | O sistema de destino organiza mercadorias principais e variações a partir da descrição. |
-| D | gtin/ean | `gtin_ean` | texto | não | 8/13/14 dígitos | Gravar como texto para não perder zeros à esquerda. |
-| E | embalagem | `embalagem` | texto | não | até 6 caracteres | Sigla da unidade, ex.: UN, KG, CX. |
-| F | ncm | `ncm` | texto | não | 8 dígitos |  |
-| G | cest | `cest` | texto | não | 7 dígitos |  |
-| H | preço | `preco` | numero | não | até 2 casas; ≥ 0 | Em mercadorias com grade, só nas linhas de variação. |
-| I | cst | `cst` | texto | não | 2 dígitos | CST do ICMS com 2 dígitos (zeros à esquerda). |
-| J | Solicitar Balança | `solicitar_balanca` | logico | não | T \| F | T = Sim, F = Não. |
-| K | Exportar p/ Balança | `exportar_balanca` | logico | não | T \| F | T = Sim, F = Não. |
-| L | custo unitário | `custo_unitario` | numero | não | até 2 casas; ≥ 0 | Em mercadorias com grade, só nas linhas de variação. |
-| M | estoque | `estoque` | numero | não | até 3 casas | Em mercadorias com grade, só nas linhas de variação. |
+| D | gtin/ean | `gtin_ean` | texto | não | 8/13/14 dígitos | Opcional. Somente números, com 8, 13 ou 14 dígitos. Gravado como texto para não perder zeros à esquerda. |
+| E | embalagem | `embalagem` | texto | **sim** | até 6 caracteres; vazio → **UN** | Obrigatório. Sem embalagem na origem, preenche com UN. |
+| F | ncm | `ncm` | texto | **sim** | 8 dígitos; completa com zeros até 8 | Obrigatório. Código numérico de 8 dígitos; quando vier com menos, completa com zeros à esquerda. |
+| G | cest | `cest` | texto | **sim** | 7 dígitos | Obrigatório (confirmar: muitos produtos não têm CEST). |
+| H | preço | `preco` | numero | **sim** | sempre 2 casas; ≥ 0 | Obrigatório. Sempre com 2 casas decimais (12 vira 12,00); valores com mais casas são arredondados. |
+| I | cst | `cst` | texto | **sim** | 2 dígitos; completa com zeros até 2; converte CSOSN → CST | Obrigatório. Se a origem trouxer CSOSN (Simples Nacional), a migração mostra os CSOSNs encontrados (ex.: 102, 500, 900) para escolher o CST de cada um. |
+| J | Solicitar Balança | `solicitar_balanca` | logico | **sim** | T \| F; vazio → **F** | Usa o campo de balança da origem, se existir (S/N, 1/0 e Sim/Não viram T/F). Sem esse campo, preenche com F. |
+| K | Exportar p/ Balança | `exportar_balanca` | logico | **sim** | T \| F; vazio → **F** | Usa o campo de balança da origem, se existir (S/N, 1/0 e Sim/Não viram T/F). Sem esse campo, preenche com F. |
+| L | custo unitário | `custo_unitario` | numero | não | sempre 2 casas; ≥ 0 | Opcional. Quando informado, sempre com 2 casas decimais. Em mercadorias com grade, só nas variações. |
+| M | estoque | `estoque` | numero | não | até 3 casas; envio opcional | Opcional. Na migração, você escolhe se envia o estoque ou deixa a coluna vazia. Em mercadorias com grade, só nas variações. |
 | N | referência | `referencia` | texto | não |  |  |
-| O | seção | `secao` | texto | não | vazio = seção GERAL |  |
+| O | seção | `secao` | texto | **sim** | vazio → **GERAL** | Obrigatório. Sem seção na origem, preenche com GERAL. |
 | P | grupo | `grupo` | texto | não | vazio = grupo GERAL |  |
 | Q | subgrupo | `subgrupo` | texto | não | vazio = subgrupo GERAL |  |
 | R | marca | `marca` | texto | não | vazio = marca "Nenhum" |  |
@@ -64,10 +65,34 @@ Gerado a partir de `agent/app/perfis/mercadorias.json` (fonte oficial). Cabeçal
 | AV | Grupo da grade | `grupo_grade` | texto | não | vazio = mercadoria comum (sem grade) | Mesmo valor para a principal e suas variações. |
 | AW | Tipo da linha | `tipo_linha` | lista | não | Principal \| Variação; vazio = mercadoria comum | Lista de validação já existente no template (AW3:AW1000). |
 
-## Pontos a confirmar
+## Conversão CSOSN → CST
 
-1. **Obrigatórias:** o template não tem linha OBRIGATÓRIO. Hoje só `descricao` está marcada. Há outras?
-2. **`tipo_mercadoria` (AA):** a descrição diz "duas casas decimais" — tratado como código de 2 dígitos (00 a 99).
-3. **`origem` (AB):** "uma casa decimal" — tratado como código de 1 dígito (0 a 8).
-4. **`cst` (I):** 2 dígitos, sem a origem na frente.
-5. **Dimensões e percentuais** (peso, altura, largura, comprimento, % IPI/PIS/COFINS): o template não define casas decimais; nenhuma regra de casas foi imposta.
+Quando o sistema de origem usa CSOSN (Simples Nacional), a etapa de mapeamento lista os CSOSNs encontrados nos dados (ex.: *102, 500, 900*), com a quantidade de mercadorias de cada um. Você marca cada CSOSN e escolhe o CST de destino. A tela começa com esta sugestão, que pode ser alterada:
+
+| CSOSN | CST sugerido |
+|---|---|
+| 101 | 00 |
+| 102 | 00 |
+| 103 | 40 |
+| 201 | 10 |
+| 202 | 10 |
+| 203 | 10 |
+| 300 | 41 |
+| 400 | 40 |
+| 500 | 60 |
+| 900 | 90 |
+
+## Ordem das transformações
+
+1. Envio opcional desligado (estoque) → célula vazia.
+2. Limpeza do texto; balança S/N, 1/0, Sim/Não → T/F.
+3. CSOSN → CST pela tabela escolhida.
+4. Vazio → numeração (código) ou valor padrão (UN, GERAL, F).
+5. Zeros à esquerda (NCM 8 dígitos, CST 2 dígitos).
+6. Casas fixas (preço e custo com 2 casas, arredondamento comercial).
+7. Validação final — o que sobrar aparece como inconsistência antes de gerar.
+
+## Ponto a confirmar
+
+- **CEST obrigatório:** está obrigatório conforme a lista. Como muitos produtos não têm CEST, mercadorias sem ele aparecerão como inconsistência. Se preferir, ele pode passar a opcional.
+- **CST com 3 dígitos na origem** (origem + CST, ex.: `060`): ainda não é tratado; se o SysPDV gravar assim, ajustamos no mapeamento.
