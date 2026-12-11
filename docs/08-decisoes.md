@@ -50,6 +50,8 @@
 | D44 | Células novas recebem o estilo da coluna do template | O openpyxl não aplica o estilo de coluna sozinho |
 | D45 | Arquivo com data e hora no nome; gerar de novo apaga a planilha anterior da importação | Nunca sobrescrever outra geração nem acumular arquivos |
 | D46 | Botão "Próximo" ao fim de cada etapa | Pedido do usuário: avançar sem procurar no menu |
+| D47 | O processamento **não gera** a planilha se algum relacionamento repetir registros da tabela principal; a mensagem aponta a tabela e o máximo por registro | No primeiro teste real, PIS/COFINS dobraram os 15.538 produtos |
+| D48 | "Só o primeiro registro" pode ser encadeado (tabela ligada a outra "só o primeiro"), numa única subconsulta | IMPOSTOS_FEDERAIS depende de IMPOSTOS_FEDERAIS_PRODUTOS |
 
 ## Decisões pendentes (premissas provisórias)
 

@@ -44,7 +44,8 @@ def aplicar_preset(schema: Schema, preset: Preset, variaveis: list[Variavel]) ->
         info("erro", f"Tabela principal {preset.tabela_principal} não encontrada neste banco.")
         return Mapeamento(), rel_dict
 
-    incluidas: list[Relation] = [principal]  # tabelas que podem servir de ligação
+    incluidas: list[Relation] = [principal]  # tabelas "todos os registros" (servem de ligação para qualquer uma)
+    primeiras: list[Relation] = []  # tabelas "só o primeiro" (só servem de ligação para outra "só o primeiro")
     juncoes: list[Juncao] = []
     por_nome: dict[str, Relation] = {principal.name.upper(): principal}
 
@@ -60,7 +61,8 @@ def aplicar_preset(schema: Schema, preset: Preset, variaveis: list[Variavel]) ->
             conds = []
             for col in colunas:
                 destino = _col(rel, col)
-                origem = next((t for t in incluidas if _col(t, col)), None) if destino else None
+                candidatas = incluidas + (primeiras if tp.modo == "primeiro" else [])
+                origem = next((t for t in candidatas if _col(t, col)), None) if destino else None
                 if origem:
                     conds.append(
                         Condicao(tabela_origem=origem.name, coluna_origem=_col(origem, col), coluna_destino=destino)  # type: ignore[arg-type]
@@ -87,8 +89,7 @@ def aplicar_preset(schema: Schema, preset: Preset, variaveis: list[Variavel]) ->
 
         juncoes.append(Juncao(tabela=rel.name, modo=tp.modo, condicoes=condicoes))
         por_nome[rel.name.upper()] = rel
-        if tp.modo == "todos":
-            incluidas.append(rel)
+        (incluidas if tp.modo == "todos" else primeiras).append(rel)
         ligacao = " e ".join(f"{c.tabela_origem}.{c.coluna_origem}" for c in condicoes)
         extra = f" — {tp.motivo}" if tp.motivo else ""
         info("ok", f"{rel.name} ligada por {ligacao}{extra}")

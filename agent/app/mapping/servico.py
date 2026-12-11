@@ -63,6 +63,56 @@ def _valor_origem(m: Mapeamento, v: Variavel, row: tuple, cons: consulta_mod.Con
     return row[cons.indice(o.tabela, o.coluna)]  # type: ignore[arg-type]
 
 
+# --------------------------------------------------------------------------- multiplicação
+def diagnosticar_multiplicacao(conn: ReadOnlyConnection, schema: Schema, m: Mapeamento) -> list[dict]:
+    """Para cada relacionamento "todos os registros", quantos registros da tabela principal
+    ele multiplica e qual o máximo de linhas por registro."""
+    todas = {j.tabela: j for j in m.juncoes}
+    filtros_principal = [f for f in m.filtros if f.tabela == m.tabela_principal]
+    resultado = []
+    for j in m.juncoes:
+        if j.modo != "todos":
+            continue
+        cadeia: list[str] = []
+        pilha = [j.tabela]
+        while pilha:  # a junção e as tabelas de que ela depende
+            t = pilha.pop()
+            if t in cadeia or t == m.tabela_principal:
+                continue
+            cadeia.append(t)
+            pilha += [c.tabela_origem for c in todas[t].condicoes]
+        juncoes = [x for x in m.juncoes if x.tabela in cadeia]
+        if any(x.modo != "todos" for x in juncoes):
+            continue
+        parcial = Mapeamento(tabela_principal=m.tabela_principal, juncoes=juncoes, filtros=filtros_principal)
+        cons = consulta_mod.montar(schema, parcial)
+        if not cons.duplicados:
+            continue
+        _, r = conn.select(cons.duplicados, cons.parametros_contagem)
+        afetados = int(r[0][0])
+        if afetados:
+            _, r = conn.select(cons.maximo_por_registro, cons.parametros_contagem)  # type: ignore[arg-type]
+            resultado.append({"tabela": j.tabela, "registros": afetados, "maximo": int(r[0][0] or 0)})
+    return resultado
+
+
+def mensagem_multiplicacao(m: Mapeamento, diag: list[dict], total: int) -> str:
+    if not diag:
+        return (
+            f"{total} registro(s) de {m.tabela_principal} aparecem em mais de uma linha por causa dos "
+            "relacionamentos."
+        )
+    partes = [
+        f"{d['tabela']} traz até {d['maximo']} registros para o mesmo {m.tabela_principal.lower()} "  # type: ignore[union-attr]
+        f"({d['registros']} afetados)"
+        for d in diag
+    ]
+    return (
+        "Registros repetidos por relacionamento: " + "; ".join(partes) + ". No Mapeamento, mude essa tabela "
+        "para \"Só o primeiro (1 por linha)\" ou acrescente uma condição fixa (ex.: loja 1)."
+    )
+
+
 # --------------------------------------------------------------------------- validação
 def validar_completo(conn: ReadOnlyConnection, schema: Schema, m: Mapeamento, variaveis: list[Variavel]) -> dict:
     """Estrutura + contagens + detecção de registros multiplicados pelas junções."""
@@ -88,16 +138,9 @@ def validar_completo(conn: ReadOnlyConnection, schema: Schema, m: Mapeamento, va
     }
     extra: list[ProblemaMapeamento] = []
     if duplicados:
-        extra.append(
-            ProblemaMapeamento(
-                nivel="erro",
-                mensagem=(
-                    f"{duplicados} registro(s) de {m.tabela_principal} aparecem em mais de uma linha por causa dos "
-                    "relacionamentos (ex.: estoque por loja). Acrescente uma condição fixa ao relacionamento "
-                    "(ex.: LOJA = 1) ou remova a tabela que multiplica os registros."
-                ),
-            )
-        )
+        diag = diagnosticar_multiplicacao(conn, schema, m)
+        resultado["multiplicacao"] = diag
+        extra.append(ProblemaMapeamento(nivel="erro", mensagem=mensagem_multiplicacao(m, diag, duplicados)))
     elif not cons.chave and m.juncoes:
         extra.append(
             ProblemaMapeamento(

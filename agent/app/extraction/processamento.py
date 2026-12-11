@@ -33,7 +33,7 @@ from app.firebird.metadata import Schema
 from app.firebird.values import to_display
 from app.mapping import consulta as consulta_mod
 from app.mapping.modelo import Mapeamento, validar_estrutura
-from app.mapping.servico import _indice_coluna, _valor_origem
+from app.mapping.servico import _indice_coluna, _valor_origem, diagnosticar_multiplicacao, mensagem_multiplicacao
 from app.perfis.modelo import Variavel
 from app.perfis.transformacao import Contexto, Sequencia, aplicar
 
@@ -177,8 +177,13 @@ class Processamento:
         cons = consulta_mod.montar(schema, mapeamento)
         variaveis = sorted(variaveis, key=lambda v: _indice_coluna(v.coluna))
 
-        # 1. Leitura
+        # 1. Leitura — antes de tudo, nenhum registro pode sair repetido por relacionamento
         self.estado = Estado.LENDO
+        if cons.duplicados:
+            _, r = conn.select(cons.duplicados, cons.parametros_contagem)
+            if int(r[0][0]):
+                diag = diagnosticar_multiplicacao(conn, schema, mapeamento)
+                raise RuntimeError(mensagem_multiplicacao(mapeamento, diag, int(r[0][0])))
         _, r = conn.select(cons.contagem, cons.parametros_contagem)
         self.total = int(r[0][0])
         brutas: list[tuple] = []

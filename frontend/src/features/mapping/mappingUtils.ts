@@ -60,3 +60,21 @@ export function valueToSource(v: string | null, previous?: Source): Source | nul
 }
 
 export const CST_OPCOES = ['00', '10', '20', '30', '40', '41', '50', '51', '60', '70', '90'];
+
+/** Muda o modo de uma junção. "Só o primeiro" passa também para as tabelas ligadas a ela. */
+export function setJoinMode(m: Mapping, tabela: string, modo: Join['modo']): Mapping {
+  const alvo = new Set([tabela]);
+  if (modo === 'primeiro') {
+    let mudou = true;
+    while (mudou) {
+      mudou = false;
+      for (const j of m.juncoes) {
+        if (!alvo.has(j.tabela) && j.condicoes.some((c) => alvo.has(c.tabela_origem))) {
+          alvo.add(j.tabela);
+          mudou = true;
+        }
+      }
+    }
+  }
+  return { ...m, juncoes: m.juncoes.map((j) => (alvo.has(j.tabela) ? { ...j, modo } : j)) };
+}

@@ -35,8 +35,8 @@ só as tabelas do SysPDV usadas; "Mostrar todas as tabelas do banco" libera o re
 | GRUPO | `GRPCOD` (ou `SECCOD` + `GRPCOD`, se a chave primária do GRUPO for composta) | todos |
 | SUBGRUPO | `SGRCOD` (ou a chave composta completa do SUBGRUPO) | todos |
 | TRIBUTACAO | `TRBID` (confirmado) | todos |
-| IMPOSTOS_FEDERAIS_PRODUTOS (ou IMPOSTOS_FEDERAIS_PRODUTO) | `PROCOD` | todos |
-| IMPOSTOS_FEDERAIS | chave primária, via IMPOSTOS_FEDERAIS_PRODUTOS (produto > impostos_federais_produtos < impostos_federais) | todos |
+| IMPOSTOS_FEDERAIS_PRODUTOS (ou IMPOSTOS_FEDERAIS_PRODUTO) | `PROCOD` | **só o primeiro** (um registro por imposto: PIS e COFINS) |
+| IMPOSTOS_FEDERAIS | chave primária, via IMPOSTOS_FEDERAIS_PRODUTOS (produto > impostos_federais_produtos < impostos_federais) | **só o primeiro** (em cadeia com a anterior) |
 
 As colunas de ligação informadas (PROCOD, SECCOD, GRPCOD, SGRCOD, TRBID) garantem a
 ligação. Quando a **chave primária real** da tabela contém essa coluna e outras que
@@ -46,9 +46,15 @@ chave primária à IMPOSTOS_FEDERAIS_PRODUTOS. Se alguma tabela não puder ser
 ligada, o relatório do mapeamento mostra qual e ela pode ser ligada em
 "Relacionamentos".
 
-Se ESTOQUE ou IMPOSTOS_FEDERAIS_PRODUTOS tiverem mais de um registro por produto
-(ex.: estoque por loja), a validação acusa "registros multiplicados" — acrescente uma
-condição fixa (ex.: loja 1) ou mude para "só o primeiro".
+**Produtos duplicados (corrigido em 11/12/2026).** No primeiro teste com o banco real,
+os 15.538 produtos saíram duas vezes (31.076 linhas): IMPOSTOS_FEDERAIS_PRODUTOS tem um
+registro por imposto federal (PIS e COFINS) para cada produto. As duas tabelas de
+impostos passaram para "só o primeiro registro", lidas em cadeia numa subconsulta.
+
+Se outra tabela (ex.: ESTOQUE por loja) tiver mais de um registro por produto, a
+validação mostra **qual** tabela e **quantos** registros por produto, e o processamento
+não gera a planilha até isso ser resolvido (condição fixa, ex.: loja 1, ou "só o
+primeiro").
 
 ### Campos
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Mapping } from '../../types/api';
-import { EMPTY_MAPPING, includedTables, removeJoin, setField, setMainTable, sourceToValue, valueToSource } from './mappingUtils';
+import { EMPTY_MAPPING, includedTables, removeJoin, setField, setJoinMode, setMainTable, sourceToValue, valueToSource } from './mappingUtils';
 
 const base: Mapping = {
   ...EMPTY_MAPPING,
@@ -41,5 +41,10 @@ describe('mapeamento', () => {
     }
     expect(valueToSource(null)).toBeNull();
     expect(setField(base, 'marca', null).campos.marca).toBeUndefined();
+  });
+  it('"só o primeiro" passa para as tabelas ligadas', () => {
+    const m = setJoinMode(base, 'SECAO', 'primeiro');
+    expect(m.juncoes.map((j) => j.modo)).toEqual(['primeiro', 'primeiro']);
+    expect(setJoinMode(m, 'GRUPO', 'todos').juncoes.map((j) => j.modo)).toEqual(['primeiro', 'todos']);
   });
 });

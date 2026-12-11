@@ -126,7 +126,8 @@ def test_estoque_por_loja_multiplica_e_condicao_fixa_resolve(api):
     d = api.post("/api/mapping/validar").json()
     assert d["contagens"]["linhas"] == 7
     assert d["contagens"]["registros_multiplicados"] == 2
-    assert any("aparecem em mais de uma linha" in p["mensagem"] for p in d["problemas"])
+    assert d["multiplicacao"] == [{"tabela": "ESTOQUE", "registros": 2, "maximo": 2}]
+    assert any("ESTOQUE traz até 2 registros para o mesmo produto (2 afetados)" in p["mensagem"] for p in d["problemas"])
 
     estoque["condicoes_fixas"] = [{"coluna": "LOJA", "valor": "1"}]
     mapear(api, juncoes=[JUNCAO_SECAO, estoque], campos=campos)

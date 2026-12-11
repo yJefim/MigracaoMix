@@ -2,7 +2,7 @@ import { ActionIcon, Alert, Badge, Button, Card, Group, Popover, Select, Stack, 
 import { IconBulb, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { ColumnInfo, Join, JoinSuggestion, Mapping, RelationSummary } from '../../types/api';
-import { includedTables, removeJoin } from './mappingUtils';
+import { includedTables, removeJoin, setJoinMode } from './mappingUtils';
 
 interface Props {
   mapping: Mapping;
@@ -97,7 +97,7 @@ export function JoinsCard({ mapping, relations, columns, suggestions, loadingSug
                       { value: 'primeiro', label: 'Só o primeiro (1 por linha)' },
                     ]}
                     value={j.modo}
-                    onChange={(v) => v && updateJoin(j.tabela, { modo: v as Join['modo'] })}
+                    onChange={(v) => v && onChange(setJoinMode(mapping, j.tabela, v as Join['modo']))}
                     allowDeselect={false}
                   />
                 </Table.Td>

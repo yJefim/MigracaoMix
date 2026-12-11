@@ -29,6 +29,7 @@ class Consulta:
     colunas: list[tuple[str, str]]  # (tabela, coluna) na ordem de C0, C1…
     chave: list[str] = field(default_factory=list)  # colunas da PK da principal (K0…)
     duplicados: str | None = None  # quantos registros da principal aparecem mais de uma vez
+    maximo_por_registro: str | None = None  # maior número de linhas de um mesmo registro
 
     def com_limite(self, n: int) -> str:
         return self.select.replace("SELECT ", f"SELECT FIRST {int(n)} ", 1)
@@ -56,7 +57,7 @@ def montar(schema: Schema, m: Mapeamento) -> Consulta:
     params_sel: list[str] = []
     for i, (t, c) in enumerate(colunas):
         if t in primeiro:
-            sub, ps = _subconsulta(schema, primeiro[t], alias, c)
+            sub, ps = _subconsulta(schema, primeiro, [j.tabela for j in m.juncoes], alias, t, c)
             sel.append(f"{sub} AS C{i}")
             params_sel += ps
         else:
@@ -106,7 +107,10 @@ def montar(schema: Schema, m: Mapeamento) -> Consulta:
     if chave and joins_sql:
         grupo = ", ".join(f"t0.{q(c)}" for c in chave)
         duplicados = f"SELECT COUNT(*) FROM (SELECT {grupo} {origem}{clausula} GROUP BY {grupo} HAVING COUNT(*) > 1) d"
-    for sql in (select, contagem, contagem_principal, duplicados):
+    maximo = None
+    if chave and joins_sql:
+        maximo = f"SELECT MAX(n) FROM (SELECT COUNT(*) AS n {origem}{clausula} GROUP BY {grupo}) d"
+    for sql in (select, contagem, contagem_principal, duplicados, maximo):
         if sql:
             assert_read_only(sql)
     return Consulta(
@@ -119,19 +123,58 @@ def montar(schema: Schema, m: Mapeamento) -> Consulta:
         colunas=colunas,
         chave=chave,
         duplicados=duplicados,
+        maximo_por_registro=maximo,
     )
 
 
-def _subconsulta(schema: Schema, j, alias: dict[str, str], coluna: str) -> tuple[str, list[str]]:
-    """``(SELECT FIRST 1 s.coluna FROM tabela s WHERE <ligação> ORDER BY <chave>)``"""
-    s = f"s{alias[j.tabela][1:]}"
-    cond = [f"{s}.{q(c.coluna_destino)} = {alias[c.tabela_origem]}.{q(c.coluna_origem)}" for c in j.condicoes]
+def _subconsulta(
+    schema: Schema, primeiro: dict, ordem: list[str], alias: dict[str, str], tabela: str, coluna: str
+) -> tuple[str, list[str]]:
+    """Coluna de uma tabela "só o primeiro registro", como subconsulta.
+
+    Se ela depende de outras tabelas "só o primeiro" (ex.: IMPOSTOS_FEDERAIS ligada à
+    IMPOSTOS_FEDERAIS_PRODUTOS), a subconsulta inclui a cadeia inteira:
+    ``(SELECT FIRST 1 sB.col FROM A sA JOIN B sB ON … WHERE <A ligada à consulta> ORDER BY …)``
+    """
+    necessarias: set[str] = set()
+    pilha = [tabela]
+    while pilha:
+        t = pilha.pop()
+        if t in necessarias:
+            continue
+        necessarias.add(t)
+        pilha += [c.tabela_origem for c in primeiro[t].condicoes if c.tabela_origem in primeiro]
+    cadeia = [t for t in ordem if t in necessarias]
+
+    def s_(t: str) -> str:
+        return f"s{alias[t][1:]}"
+
+    def ref(t: str) -> str:
+        return s_(t) if t in necessarias else alias[t]
+
+    def condicoes(t: str) -> tuple[list[str], list[str]]:
+        j = primeiro[t]
+        cond = [f"{s_(t)}.{q(c.coluna_destino)} = {ref(c.tabela_origem)}.{q(c.coluna_origem)}" for c in j.condicoes]
+        ps = []
+        for cf in j.condicoes_fixas:
+            cond.append(f"{s_(t)}.{q(cf.coluna)} = ?")
+            ps.append(cf.valor)
+        return cond, ps
+
+    raiz = cadeia[0]
     params: list[str] = []
-    for cf in j.condicoes_fixas:
-        cond.append(f"{s}.{q(cf.coluna)} = ?")
-        params.append(cf.valor)
-    rel = schema.get(j.tabela)
-    ordem_cols = list(rel.primary_key) if rel and rel.primary_key else [c.coluna_destino for c in j.condicoes]
-    ordem = ", ".join(f"{s}.{q(c)}" for c in ordem_cols)
-    sql = f"(SELECT FIRST 1 {s}.{q(coluna)} FROM {q(j.tabela)} {s} WHERE {' AND '.join(cond)} ORDER BY {ordem})"
+    sql = f"(SELECT FIRST 1 {s_(tabela)}.{q(coluna)} FROM {q(raiz)} {s_(raiz)}"
+    for t in cadeia[1:]:  # parâmetros na ordem em que aparecem no texto
+        cond, ps = condicoes(t)
+        sql += f" JOIN {q(t)} {s_(t)} ON {' AND '.join(cond)}"
+        params += ps
+    cond, ps = condicoes(raiz)
+    sql += f" WHERE {' AND '.join(cond)}"
+    params += ps
+    ordem_cols = []
+    for t in cadeia:
+        rel = schema.get(t)
+        cols = list(rel.primary_key) if rel and rel.primary_key else [c.coluna_destino for c in primeiro[t].condicoes]
+        ordem_cols += [f"{s_(t)}.{q(c)}" for c in cols]
+    sql += f" ORDER BY {', '.join(ordem_cols)})"
     return sql, params

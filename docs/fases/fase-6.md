@@ -79,3 +79,14 @@ Rotas: `POST /api/processing` (`modo`: `analisar` | `gerar`, `pular_linhas_com_e
 - As linhas lidas ficam em memória durante o processamento (só colunas mapeadas): para
   dezenas de milhares de produtos é tranquilo; para milhões de linhas seria preciso
   gravar em fluxo.
+
+## Correção após o primeiro teste real (11/12/2026)
+
+O SysPDV real gerou 31.076 linhas para 15.538 produtos: cada produto tem dois registros
+em IMPOSTOS_FEDERAIS_PRODUTOS (PIS e COFINS). Correções:
+- mapeamento padrão: as duas tabelas de impostos federais em "só o primeiro registro",
+  em cadeia;
+- validação: diz qual tabela repete registros e quantos por produto;
+- processamento: recusa gerar enquanto houver repetição, com a mesma mensagem;
+- tela: marcar "só o primeiro" numa tabela leva junto as tabelas ligadas a ela.
+Testes: 286 no agente (caso PIS + COFINS no banco de teste) e 17 na interface.

@@ -190,7 +190,9 @@ def create_syspdv_db(path: Path, default_charset: str = "WIN1252") -> Path:
         [("7891000100103", "0001"), ("7891000100110", "0001"), ("78910001", "0003")],
     )
     cur.executemany("INSERT INTO ESTOQUE VALUES (?, ?)", [("0001", Decimal("12.5")), ("0002", Decimal("3"))])
-    ins("INSERT INTO IMPOSTOS_FEDERAIS_PRODUTOS VALUES (1, '0001')")
+    ins("INSERT INTO IMPOSTOS_FEDERAIS VALUES (2, '01')")  # COFINS
+    ins("INSERT INTO IMPOSTOS_FEDERAIS_PRODUTOS VALUES (1, '0001')")  # PIS
+    ins("INSERT INTO IMPOSTOS_FEDERAIS_PRODUTOS VALUES (2, '0001')")  # COFINS: 2 registros para o produto
     con.commit()
     con.close()
     return path

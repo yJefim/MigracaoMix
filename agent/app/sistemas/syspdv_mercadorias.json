@@ -51,11 +51,14 @@
       "alternativas": [
         "IMPOSTOS_FEDERAIS_PRODUTO"
       ],
-      "motivo": "Produto > impostos_federais_produtos < impostos_federais (confirmado pelo usuário)."
+      "motivo": "Um produto pode ter um registro por imposto (PIS e COFINS): usa só o primeiro, para não repetir o produto.",
+      "modo": "primeiro"
     },
     {
       "tabela": "IMPOSTOS_FEDERAIS",
-      "chaves": []
+      "chaves": [],
+      "modo": "primeiro",
+      "motivo": "Lido junto com o primeiro registro de IMPOSTOS_FEDERAIS_PRODUTOS."
     }
   ],
   "campos": {

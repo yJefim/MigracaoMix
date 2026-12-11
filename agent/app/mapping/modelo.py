@@ -123,10 +123,10 @@ def validar_estrutura(schema: Schema, m: Mapeamento, variaveis: list[Variavel]) 
             erro(f"A tabela {j.tabela} foi incluída mais de uma vez.")
             continue
         for c in j.condicoes:
-            if c.tabela_origem in primeiro:
+            if c.tabela_origem in primeiro and j.modo != "primeiro":
                 erro(
-                    f"Relacionamento com {j.tabela}: {c.tabela_origem} usa \"só o primeiro registro\" e não pode "
-                    "servir de ligação para outra tabela."
+                    f"Relacionamento com {j.tabela}: ela se liga a {c.tabela_origem}, que usa \"só o primeiro "
+                    f"registro\"; {j.tabela} também precisa usar \"só o primeiro registro\"."
                 )
             elif c.tabela_origem not in incluidas:
                 erro(f"Relacionamento com {j.tabela}: a tabela {c.tabela_origem} ainda não está na consulta.")

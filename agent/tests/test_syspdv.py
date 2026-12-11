@@ -158,6 +158,7 @@ def test_aplicar_mapeamento_padrao(syspdv):
     assert j["IMPOSTOS_FEDERAIS"]["condicoes"] == [
         {"tabela_origem": "IMPOSTOS_FEDERAIS_PRODUTOS", "coluna_origem": "IMPFEDCOD", "coluna_destino": "IMPFEDCOD"}
     ]
+    assert j["IMPOSTOS_FEDERAIS_PRODUTOS"]["modo"] == j["IMPOSTOS_FEDERAIS"]["modo"] == "primeiro"
     assert len(m["campos"]) == 16
     assert not [p for p in d["problemas"] if p["nivel"] == "erro"]
     assert all(r["nivel"] == "ok" for r in d["relatorio"])
@@ -254,3 +255,38 @@ def test_grupo_sem_chave_primaria_liga_por_grpcod():
     )
     m, _ = aplicar_preset(schema, PRESET, MERC)
     assert [c.coluna_destino for c in m.juncoes[0].condicoes] == ["GRPCOD"]
+
+
+@requer_fb
+def test_pis_e_cofins_nao_duplicam_o_produto(syspdv):
+    """Produto 0001 tem 2 registros em IMPOSTOS_FEDERAIS_PRODUTOS (PIS e COFINS)."""
+    syspdv.post("/api/mapping/preset")
+    v = syspdv.post("/api/mapping/validar").json()
+    assert v["contagens"]["linhas"] == 3 and v["contagens"]["registros_multiplicados"] == 0
+
+    # Com "todos os registros", a validação aponta a tabela culpada e o processamento recusa.
+    m = syspdv.get("/api/mapping").json()["mapeamento"]
+    for j in m["juncoes"]:
+        if j["tabela"].startswith("IMPOSTOS_FEDERAIS"):
+            j["modo"] = "todos"
+    syspdv.put("/api/mapping", json=m)
+    v = syspdv.post("/api/mapping/validar").json()
+    assert {"tabela": "IMPOSTOS_FEDERAIS_PRODUTOS", "registros": 1, "maximo": 2} in v["multiplicacao"]
+    assert any("IMPOSTOS_FEDERAIS_PRODUTOS traz até 2 registros" in p["mensagem"] for p in v["problemas"])
+    syspdv.post("/api/processing", json={"modo": "gerar"})
+    job = syspdv.app.state.sessions.current().extras["processamento"]
+    job.aguardar(30)
+    p = syspdv.get("/api/processing").json()["processamento"]
+    assert p["estado"] == "erro" and "IMPOSTOS_FEDERAIS_PRODUTOS traz até 2" in p["erro"]
+    assert syspdv.get("/api/processing/arquivo").status_code == 404
+
+
+@requer_fb
+def test_dependente_de_primeiro_tambem_precisa_ser_primeiro(syspdv):
+    syspdv.post("/api/mapping/preset")
+    m = syspdv.get("/api/mapping").json()["mapeamento"]
+    for j in m["juncoes"]:
+        if j["tabela"] == "IMPOSTOS_FEDERAIS":
+            j["modo"] = "todos"
+    d = syspdv.put("/api/mapping", json=m).json()
+    assert any("IMPOSTOS_FEDERAIS também precisa usar" in p["mensagem"] for p in d["problemas"])
