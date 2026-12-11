@@ -108,3 +108,12 @@ mensagem clara, e uma falha ao fechar cursor não esconde mais o erro original.
 - Tela Template enxuta: detalhes dos campos atrás de "Ver detalhes do template".
 - **265 testes no agente** (17 novos do SysPDV, com banco de teste das mesmas tabelas),
   16 na interface, fluxo completo no navegador sem erros.
+
+## Atualização: menu e prévia
+
+- **Explorador** retirado do menu (o código continua no projeto). Etapas: Conexão →
+  Template → Mapeamento → Processamento → Resultado. Depois de conectar, o botão leva
+  direto ao Template.
+- **Prévia com todas as colunas do template**, na ordem do template (B até AW em
+  Mercadorias). Colunas sem origem aparecem marcadas "em branco". A planilha gerada
+  também mantém todas as colunas e a ordem, porque parte de uma cópia do template.

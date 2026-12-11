@@ -122,7 +122,8 @@ def previa(conn: ReadOnlyConnection, schema: Schema, m: Mapeamento, variaveis: l
     _, rows = conn.select(cons.com_limite(limite), cons.parametros)
 
     chaves = variaveis_preenchidas(m, variaveis)
-    mostradas = [v for v in variaveis if v.chave in chaves or v.obrigatorio]
+    # Todas as colunas do template, na ordem do template; as sem origem ficam em branco.
+    mostradas = sorted(variaveis, key=lambda v: _indice_coluna(v.coluna))
     codigo = next((v for v in variaveis if v.chave == "codigo"), None)
     usados = [_valor_origem(m, codigo, r, cons) for r in rows] if codigo else []
     ctx = _contexto(m, usados)
@@ -143,12 +144,23 @@ def previa(conn: ReadOnlyConnection, schema: Schema, m: Mapeamento, variaveis: l
             )
         linhas.append(celulas)
     return {
-        "variaveis": [{"chave": v.chave, "coluna": v.coluna, "cabecalho": v.cabecalho} for v in mostradas],
+        "variaveis": [
+            {"chave": v.chave, "coluna": v.coluna, "cabecalho": v.cabecalho, "preenchida": v.chave in chaves}
+            for v in mostradas
+        ],
         "linhas": linhas,
         "resumo": resumo,
         "sql": cons.com_limite(limite),
         "tempo_ms": round((time.perf_counter() - inicio) * 1000),
     }
+
+
+def _indice_coluna(letra: str) -> int:
+    """A → 1, Z → 26, AA → 27…"""
+    n = 0
+    for ch in letra:
+        n = n * 26 + (ord(ch) - 64)
+    return n
 
 
 # --------------------------------------------------------------------------- valores

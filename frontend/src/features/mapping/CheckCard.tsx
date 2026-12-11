@@ -83,9 +83,10 @@ export function CheckCard({ hasErrors }: { hasErrors: boolean }) {
               <Table.Thead>
                 <Table.Tr>
                   {preview.data.variaveis.map((x) => (
-                    <Table.Th key={x.chave}>
+                    <Table.Th key={x.chave} c={x.preenchida ? undefined : 'dimmed'} fw={x.preenchida ? undefined : 400}>
                       <Text size="xs" c="dimmed">
                         {x.coluna}
+                        {!x.preenchida && ' · em branco'}
                       </Text>
                       {x.cabecalho}
                     </Table.Th>
@@ -104,7 +105,8 @@ export function CheckCard({ hasErrors }: { hasErrors: boolean }) {
             </Table>
           </ScrollArea>
           <Text size="xs" c="dimmed">
-            Vermelho: erro · amarelo: aviso · azul: valor ajustado por uma regra (passe o mouse para ver). Consulta:{' '}
+            Todas as colunas do template, na ordem do template; as que não têm origem ficam em branco. Vermelho: erro ·
+            amarelo: aviso · azul: valor ajustado por uma regra (passe o mouse para ver). Consulta:{' '}
             <Code>{preview.data.sql}</Code>
           </Text>
         </Stack>

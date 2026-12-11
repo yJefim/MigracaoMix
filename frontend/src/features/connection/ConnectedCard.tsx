@@ -1,5 +1,5 @@
 import { Badge, Button, Card, Group, SimpleGrid, Stack, Text, Tooltip } from '@mantine/core';
-import { IconPlugConnectedX, IconTable } from '@tabler/icons-react';
+import { IconArrowRight, IconPlugConnectedX } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import type { ActiveConnection } from '../../types/api';
 import { formatBytes, formatDateTime, formatNumber } from '../../utils/format';
@@ -40,8 +40,8 @@ export function ConnectedCard({ connection }: { connection: ActiveConnection }) 
             <Button variant="default" leftSection={<IconPlugConnectedX size={18} />} loading={disconnect.isPending} onClick={() => disconnect.mutate()}>
               Desconectar
             </Button>
-            <Button leftSection={<IconTable size={18} />} onClick={() => navigate('/explorador')}>
-              Explorar banco
+            <Button rightSection={<IconArrowRight size={18} />} onClick={() => navigate('/template')}>
+              Próximo: template
             </Button>
           </Group>
         </Group>

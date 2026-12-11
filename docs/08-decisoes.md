@@ -42,6 +42,8 @@
 | D36 | Mapeamento padrão por sistema × template, com ligações montadas pela chave primária real | Não depender de nomes de colunas que podem variar; chaves compostas ligam por todas as colunas |
 | D37 | Modo de relacionamento "só o primeiro registro" (subconsulta) | Vários códigos de barras por produto não podem repetir o produto |
 | D38 | Detalhes do template (campos e regras) atrás do botão "Ver detalhes do template" | A tela fica enxuta; quem precisa entender o template abre |
+| D39 | Explorador retirado do menu (código mantido) | Com o mapeamento padrão por sistema, não é necessário no fluxo atual |
+| D40 | Prévia mostra **todas** as colunas do template, na ordem do template; as sem origem ficam em branco | A prévia reflete exatamente a planilha que será gerada |
 
 ## Decisões pendentes (premissas provisórias)
 

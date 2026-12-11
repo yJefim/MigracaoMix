@@ -286,3 +286,15 @@ def test_desconectar_descarta_mapeamento(api):
         json={"database": str(api.app.state.sessions.current().temp_dir), "user": "x", "password": "y"},
     )
     assert api.get("/api/mapping").json()["mapeamento"]["tabela_principal"] is None
+
+
+def test_previa_mostra_todas_as_colunas_na_ordem_do_template(api):
+    mapear(api)
+    d, linhas = previa(api)
+    colunas = [v["coluna"] for v in d["variaveis"]]
+    assert len(colunas) == 48 and colunas[0] == "B" and colunas[-1] == "AW"
+    assert colunas.index("Z") < colunas.index("AA") < colunas.index("AW")
+    marca = next(v for v in d["variaveis"] if v["chave"] == "marca")
+    assert marca["preenchida"] is False
+    assert {l["marca"]["valor"] for l in linhas} == {None}  # coluna presente, em branco
+    assert next(v for v in d["variaveis"] if v["chave"] == "preco")["preenchida"] is True

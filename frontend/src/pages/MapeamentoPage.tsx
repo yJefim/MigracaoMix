@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Badge, Button, Card, Group, List, Loader, Menu, Modal, Select, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
+import { ActionIcon, Alert, Button, Card, Group, List, Loader, Menu, Modal, Select, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
 import { IconAlertTriangle, IconCheck, IconDeviceFloppy, IconFolderOpen, IconRefresh, IconTrash, IconX } from '@tabler/icons-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -20,7 +20,7 @@ import {
 import { JoinsCard } from '../features/mapping/JoinsCard';
 import { EMPTY_MAPPING, includedTables, setMainTable } from '../features/mapping/mappingUtils';
 import { OptionsCard } from '../features/mapping/OptionsCard';
-import { useRelations, useSelection } from '../features/schema/hooks';
+import { useRelations } from '../features/schema/hooks';
 import { useCurrentSession } from '../features/session/hooks';
 import { useTemplate } from '../features/template/hooks';
 import type { ColumnInfo, Mapping } from '../types/api';
@@ -36,7 +36,6 @@ export function MapeamentoPage() {
   const save = useSaveMapping();
   const suggest = useSuggestions();
   const relations = useRelations(database);
-  const selection = useSelection(database);
   const applyPreset = useApplyPreset();
   const [todasTabelas, setTodasTabelas] = useState(false);
   const presetTried = useRef(false);
@@ -217,18 +216,6 @@ export function MapeamentoPage() {
             onChange={(v) => change(setMainTable(draft, v))}
             aria-label="Tabela principal"
           />
-          {(selection.data?.tables ?? []).length > 0 && (
-            <Group gap={4}>
-              <Text size="xs" c="dimmed">
-                Selecionadas no Explorador:
-              </Text>
-              {selection.data!.tables.map((t) => (
-                <Badge key={t} variant="light" style={{ cursor: 'pointer' }} onClick={() => change(setMainTable(draft, t))}>
-                  {t}
-                </Badge>
-              ))}
-            </Group>
-          )}
         </Group>
       </Card>
 

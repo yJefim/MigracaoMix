@@ -329,7 +329,7 @@ export interface PreviewCell {
 }
 
 export interface PreviewResult {
-  variaveis: { chave: string; coluna: string; cabecalho: string }[];
+  variaveis: { chave: string; coluna: string; cabecalho: string; preenchida: boolean }[];
   linhas: PreviewCell[][];
   resumo: Record<string, { erros: number; avisos: number; ajustes: number }>;
   sql: string;
