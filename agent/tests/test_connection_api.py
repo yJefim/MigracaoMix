@@ -74,9 +74,10 @@ def test_inspecao_le_cabecalho(api, banco):
 
 @pytest.mark.parametrize(
     ("database", "msg"),
-    [("relativo.fdb", "caminho completo"), ("/nao/existe.fdb", "não encontrado")],
+    [("relativo.fdb", "caminho completo"), (None, "não encontrado")],
 )
-def test_caminho_invalido(api, database, msg):
+def test_caminho_invalido(api, tmp_path, database, msg):
+    database = database or str(tmp_path / "nao" / "existe.fdb")  # absoluto em Windows e Linux
     r = api.post("/api/connection/inspect", json={"database": database})
     assert r.status_code == 422
     assert msg in r.json()["detail"]

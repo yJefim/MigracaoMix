@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ipaddress
 import os
+import sys
 import tempfile
 from functools import lru_cache
 from pathlib import Path
@@ -16,7 +17,24 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APP_NAME = "Migração Mix — Agente Local"
-APP_VERSION = "0.1.0"
+APP_VERSION = "1.0.0"
+
+
+EMPACOTADO = bool(getattr(sys, "frozen", False))  # rodando como MigracaoMix.exe (PyInstaller)
+
+
+def _frontend_dist() -> Path:
+    """Build da interface: dentro do .exe ou, em desenvolvimento, em frontend/dist."""
+    if EMPACOTADO:
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / "frontend_dist"
+    return Path(__file__).resolve().parents[3] / "frontend" / "dist"
+
+
+def _vendor_firebird() -> Path:
+    """fbclient.dll opcional: ao lado do .exe (pasta firebird) ou em agent/vendor/firebird."""
+    if EMPACOTADO:
+        return Path(sys.executable).parent / "firebird"
+    return Path(__file__).resolve().parents[2] / "vendor" / "firebird"
 
 
 def _pasta_dados() -> Path:
@@ -26,7 +44,9 @@ def _pasta_dados() -> Path:
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="MIGRACAO_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="MIGRACAO_", env_file=None if EMPACOTADO else ".env", extra="ignore"
+    )
 
     host: str = "127.0.0.1"
     port: int = 8765
@@ -53,11 +73,11 @@ class Settings(BaseSettings):
 
     # Firebird
     firebird_client_library: Path | None = None  # caminho explícito do fbclient.dll
-    firebird_vendor_dir: Path = Path(__file__).resolve().parents[2] / "vendor" / "firebird"
+    firebird_vendor_dir: Path = _vendor_firebird()
     open_browser: bool = True
 
     # Build do frontend servido pelo próprio agente (modo principal de acesso).
-    frontend_dist: Path | None = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+    frontend_dist: Path | None = _frontend_dist()
 
     @field_validator("host")
     @classmethod

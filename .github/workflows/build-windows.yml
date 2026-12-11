@@ -1,0 +1,102 @@
+name: Gerar MigracaoMix.exe
+
+# Gera o executável Windows (32 bits, para usar o fbclient.dll do Firebird 2.5 x86,
+# e roda também em Windows 64 bits). A cada envio para a main, o .exe fica disponível
+# em "Actions" > execução > "Artifacts". Com uma tag v* (ex.: v1.0.0), vira uma Release.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "agent/**"
+      - "frontend/**"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Interface (build)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Python 32 bits
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x86
+
+      - name: Dependências do agente
+        working-directory: agent
+        run: |
+          python -c "import struct, sys; print(sys.version); assert struct.calcsize('P') == 4, 'Python precisa ser 32 bits'"
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt -r requirements-build.txt
+
+      - name: Testes do agente (Windows)
+        working-directory: agent
+        run: python -m pytest -q
+
+      - name: Gerar o executável
+        working-directory: agent/packaging
+        run: pyinstaller --noconfirm --clean --distpath ..\..\dist --workpath ..\..\build migracaomix.spec
+
+      - name: Testar o executável
+        shell: pwsh
+        run: |
+          $env:MIGRACAO_OPEN_BROWSER = "false"
+          $p = Start-Process -FilePath dist\MigracaoMix.exe -PassThru -RedirectStandardOutput exe.log -RedirectStandardError exe.err
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Seconds 1
+            try {
+              $h = Invoke-RestMethod http://127.0.0.1:8765/api/health
+              if ($h.status -eq "ok") { $ok = $true; break }
+            } catch {}
+          }
+          Get-Content exe.log -ErrorAction SilentlyContinue | Select-Object -First 20
+          if (-not $ok) { Get-Content exe.err -ErrorAction SilentlyContinue; Stop-Process -Id $p.Id -Force; throw "O executável não respondeu" }
+          $html = Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing
+          if ($html.Content -notmatch "Migra") { throw "Interface não encontrada no executável" }
+          $code = (Select-String -Path exe.log -Pattern "pareamento da Migra.*: ([A-Z0-9]{4})-([A-Z0-9]{4})").Matches[0]
+          $codigo = $code.Groups[1].Value + $code.Groups[2].Value
+          $token = (Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8765/api/pair -ContentType "application/json" -Body (@{ code = $codigo } | ConvertTo-Json)).token
+          $hdr = @{ Authorization = "Bearer $token" }
+          Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8765/api/sessions -Headers $hdr -ContentType "application/json" -Body '{"sistema":"syspdv"}' | Out-Null
+          $lib = Invoke-RestMethod -Uri http://127.0.0.1:8765/api/template/library -Headers $hdr
+          if ($lib.templates.Count -ne 4) { throw "Biblioteca de templates incompleta no executável" }
+          $t = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8765/api/template/library/mercadorias -Headers $hdr
+          if ($t.variables.Count -ne 48) { throw "Template de Mercadorias não reconhecido no executável" }
+          Write-Host "Executável OK: interface, pareamento, sessão SysPDV e templates."
+          Stop-Process -Id $p.Id -Force
+
+      - name: Publicar artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: MigracaoMix-exe
+          path: dist/MigracaoMix.exe
+          retention-days: 30
+
+      - name: Release (tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/MigracaoMix.exe
