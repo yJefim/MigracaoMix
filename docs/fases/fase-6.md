@@ -57,7 +57,7 @@ Rotas: `POST /api/processing` (`modo`: `analisar` | `gerar`, `pular_linhas_com_e
 
 ## Testes executados
 
-- **Agente: 290 testes** (1 pulado: banco real). Novos:
+- **Agente: 284 testes** (1 pulado: banco real). Novos:
   - Gravação no template real de Mercadorias: linha 3, cabeçalho e instrução intactos,
     original com o mesmo SHA-256, códigos como texto, preço/custo/estoque `0.00`,
     inteiro como inteiro, vazios não gravados, lista estendida para 1.200 linhas
