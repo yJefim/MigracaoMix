@@ -46,6 +46,14 @@ def unpair(request_token: str = Depends(require_auth), pairing: PairingManager =
     return {"ok": True}
 
 
+@router.get("/sistemas", dependencies=[Depends(require_auth)])
+def sistemas() -> dict:
+    """Sistemas de origem disponíveis (sem credenciais)."""
+    from app.sistemas.modelo import carregar_sistemas  # noqa: PLC0415
+
+    return {"sistemas": [s.public() for s in carregar_sistemas().values()]}
+
+
 @router.get("/status", dependencies=[Depends(require_auth)])
 def agent_status(request: Request) -> dict:
     return {

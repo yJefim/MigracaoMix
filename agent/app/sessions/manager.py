@@ -79,9 +79,14 @@ class Session:
         """Registra uma ação de limpeza (fechar conexão, apagar arquivo...)."""
         self._finalizers.append(fn)
 
+    @property
+    def sistema(self) -> str:
+        return self.extras.get("sistema", "outros")
+
     def public(self) -> dict:
         return {
             "id": self.id,
+            "sistema": self.sistema,
             "created_at": self.created_at.isoformat(),
             "last_activity": self.last_activity.isoformat(),
             "stage": self.stage.value,
@@ -98,7 +103,7 @@ class SessionManager:
         self._lock = threading.RLock()
 
     # ---------------------------------------------------------------- ciclo de vida
-    def start(self) -> Session:
+    def start(self, sistema: str | None = None) -> Session:
         """Inicia uma nova importação, encerrando a anterior."""
         with self._lock:
             if self._current is not None:
@@ -107,6 +112,8 @@ class SessionManager:
             temp_dir = self.temp_root / f"{SESSION_DIR_PREFIX}{session_id}"
             temp_dir.mkdir(parents=True, exist_ok=False)
             self._current = Session(id=session_id, temp_dir=temp_dir)
+            if sistema:
+                self._current.extras["sistema"] = sistema
             log.info("Sessão %s iniciada", session_id[:8])
             return self._current
 

@@ -43,8 +43,16 @@ class CondicaoFixa(BaseModel):
 
 
 class Juncao(BaseModel):
+    """``modo``:
+    - ``todos``: junção normal (LEFT JOIN) — se houver vários registros relacionados, o
+      registro da principal se repete (a validação acusa);
+    - ``primeiro``: pega só o primeiro registro relacionado (ex.: o primeiro código de
+      barras do produto). Feito por subconsulta, nunca multiplica linhas.
+    """
+
     tabela: str
     tipo: Literal["LEFT", "INNER"] = "LEFT"
+    modo: Literal["todos", "primeiro"] = "todos"
     condicoes: list[Condicao] = Field(min_length=1, max_length=8)
     condicoes_fixas: list[CondicaoFixa] = Field(default_factory=list, max_length=8)
 
@@ -106,6 +114,7 @@ def validar_estrutura(schema: Schema, m: Mapeamento, variaveis: list[Variavel]) 
         return p
 
     incluidas = [m.tabela_principal]
+    primeiro = {j.tabela for j in m.juncoes if j.modo == "primeiro"}
     for j in m.juncoes:
         if schema.get(j.tabela) is None:
             erro(f"Tabela do relacionamento não encontrada: {j.tabela}")
@@ -114,7 +123,12 @@ def validar_estrutura(schema: Schema, m: Mapeamento, variaveis: list[Variavel]) 
             erro(f"A tabela {j.tabela} foi incluída mais de uma vez.")
             continue
         for c in j.condicoes:
-            if c.tabela_origem not in incluidas:
+            if c.tabela_origem in primeiro:
+                erro(
+                    f"Relacionamento com {j.tabela}: {c.tabela_origem} usa \"só o primeiro registro\" e não pode "
+                    "servir de ligação para outra tabela."
+                )
+            elif c.tabela_origem not in incluidas:
                 erro(f"Relacionamento com {j.tabela}: a tabela {c.tabela_origem} ainda não está na consulta.")
             elif not _tem_coluna(schema, c.tabela_origem, c.coluna_origem):
                 erro(f"Coluna não encontrada: {c.tabela_origem}.{c.coluna_origem}")
@@ -126,7 +140,9 @@ def validar_estrutura(schema: Schema, m: Mapeamento, variaveis: list[Variavel]) 
         incluidas.append(j.tabela)
 
     for f in m.filtros:
-        if f.tabela not in incluidas:
+        if f.tabela in primeiro:
+            erro(f"Filtro em {f.tabela}: tabelas com \"só o primeiro registro\" não aceitam filtro.")
+        elif f.tabela not in incluidas:
             erro(f"Filtro em {f.tabela}, que não está na consulta.")
         elif not _tem_coluna(schema, f.tabela, f.coluna):
             erro(f"Coluna do filtro não encontrada: {f.tabela}.{f.coluna}")

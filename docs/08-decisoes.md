@@ -36,6 +36,12 @@
 | D30 | Variáveis sem origem ficam em branco, exceto as que têm regra de preenchimento | Respeita "não preencher o que não foi selecionado" e as regras definidas pelo usuário |
 | D31 | Mapeamentos salvos em `%APPDATA%\MigracaoMix\mapeamentos`, só configuração | Reaproveitar entre clientes do mesmo sistema sem guardar dados, senhas ou caminhos |
 | D32 | "Exportar p/ Balança" pode usar o mesmo campo de "Solicitar Balança" | Quando o sistema tem a informação de balança, as duas colunas a usam |
+| D33 | Nova importação começa pela **escolha do sistema de origem** (SysPDV, GDoor, EasyAssist, Outros) | Um sistema por vez, cada um com conexão e mapeamento próprios |
+| D34 | SysPDV: credenciais e charset fixos **no agente**, nunca na interface | O usuário só escolhe o arquivo |
+| D35 | Charset AUTO = charset padrão do banco (lido numa primeira conexão); NONE → WIN1252 | O charset não fica no cabeçalho do arquivo |
+| D36 | Mapeamento padrão por sistema × template, com ligações montadas pela chave primária real | Não depender de nomes de colunas que podem variar; chaves compostas ligam por todas as colunas |
+| D37 | Modo de relacionamento "só o primeiro registro" (subconsulta) | Vários códigos de barras por produto não podem repetir o produto |
+| D38 | Detalhes do template (campos e regras) atrás do botão "Ver detalhes do template" | A tela fica enxuta; quem precisa entender o template abre |
 
 ## Decisões pendentes (premissas provisórias)
 

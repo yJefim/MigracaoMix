@@ -1,5 +1,6 @@
 import {
   Alert,
+  Collapse,
   Badge,
   Button,
   Card,
@@ -18,15 +19,15 @@ import {
 } from '@mantine/core';
 import {
   IconAlertTriangle,
-  IconCircleCheck,
+  IconChevronDown,
   IconFileSpreadsheet,
   IconInfoCircle,
   IconLock,
-  IconPlus,
   IconReplace,
 } from '@tabler/icons-react';
 import { useState } from 'react';
-import { useCurrentSession, useNewSession } from '../features/session/hooks';
+import { useCurrentSession } from '../features/session/hooks';
+import { NewImportButton } from '../features/session/NewImportButton';
 import { useChooseSheet, useRemoveTemplate, useTemplate } from '../features/template/hooks';
 import { TemplateChooser } from '../features/template/TemplateChooser';
 import { VariablesTable } from '../features/template/VariablesTable';
@@ -35,7 +36,6 @@ import { formatBytes, formatDateTime } from '../utils/format';
 
 export function TemplatePage() {
   const session = useCurrentSession();
-  const newSession = useNewSession();
   const sid = session.data?.id;
   const template = useTemplate(sid);
 
@@ -49,9 +49,7 @@ export function TemplatePage() {
           Inicie uma nova importação para carregar o template.
         </Alert>
         <Group>
-          <Button leftSection={<IconPlus size={18} />} loading={newSession.isPending} onClick={() => newSession.mutate()}>
-            Nova importação
-          </Button>
+          <NewImportButton />
         </Group>
       </Stack>
     );
@@ -72,6 +70,7 @@ function Loaded({ state, sessionId }: { state: TemplateState; sessionId: string 
   const choose = useChooseSheet(sessionId);
   const remove = useRemoveTemplate(sessionId);
   const { sheet } = state;
+  const [details, setDetails] = useState(false);
 
   return (
     <>
@@ -84,6 +83,11 @@ function Loaded({ state, sessionId }: { state: TemplateState; sessionId: string 
               <Badge variant="outline" color="gray" size="sm">
                 {state.source.type === 'biblioteca' ? 'da biblioteca' : 'arquivo enviado'}
               </Badge>
+              {state.profile && (
+                <Badge variant="light" color="indigo" size="sm">
+                  {state.variables.length} campos com regras
+                </Badge>
+              )}
               {state.original_intact ? (
                 <Tooltip label="O original fica guardado somente leitura e é conferido pela assinatura SHA-256" withArrow>
                   <Badge color="teal" variant="light" leftSection={<IconLock size={12} />}>
@@ -123,36 +127,13 @@ function Loaded({ state, sessionId }: { state: TemplateState; sessionId: string 
         </Group>
       </Card>
 
-      {state.profile ? (
-        <Alert
-          color={state.profile.exato ? 'teal' : 'yellow'}
-          icon={<IconCircleCheck size={18} />}
-          title={`Template reconhecido: ${state.profile.nome} — ${state.variables.length} variáveis`}
-        >
-          {state.profile.exato ? (
-            <Text size="sm">As colunas batem exatamente com o perfil cadastrado. Variáveis e regras já definidas.</Text>
-          ) : (
-            <>
-              <Text size="sm">O template tem diferenças em relação ao perfil cadastrado:</Text>
-              <List size="sm">
-                {state.profile.diferencas.map((d) => (
-                  <List.Item key={d}>{d}</List.Item>
-                ))}
-              </List>
-            </>
-          )}
-          {state.profile_notes.length > 0 && (
-            <List size="sm" mt="xs" icon={<IconInfoCircle size={14} />} spacing={2}>
-              {state.profile_notes.map((n) => (
-                <List.Item key={n}>{n}</List.Item>
-              ))}
-            </List>
-          )}
-        </Alert>
-      ) : (
-        <Alert color="blue" icon={<IconInfoCircle size={18} />} title="Template sem perfil cadastrado">
-          As variáveis foram criadas a partir dos cabeçalhos da aba, todas como texto. Regras específicas podem ser
-          cadastradas depois.
+      {state.profile && !state.profile.exato && (
+        <Alert color="yellow" icon={<IconAlertTriangle size={18} />} title="O template tem diferenças em relação ao cadastrado">
+          <List size="sm">
+            {state.profile.diferencas.map((d) => (
+              <List.Item key={d}>{d}</List.Item>
+            ))}
+          </List>
         </Alert>
       )}
 
@@ -168,14 +149,47 @@ function Loaded({ state, sessionId }: { state: TemplateState; sessionId: string 
       ))}
       {choose.isError && <Alert color="red">{choose.error.message}</Alert>}
 
-      <LayoutCard layout={sheet.layout} sheetName={sheet.name} onChange={(b) => choose.mutate({ sheet: sheet.name, ...b })} loading={choose.isPending} />
-
-      <Card withBorder>
-        <Text fw={600} mb="xs">
-          Variáveis da aba "{sheet.name}"
+      <Group>
+        <Button
+          variant="light"
+          size="xs"
+          leftSection={<IconInfoCircle size={16} />}
+          rightSection={<IconChevronDown size={14} style={{ transform: details ? 'rotate(180deg)' : undefined }} />}
+          onClick={() => setDetails((d) => !d)}
+        >
+          {details ? 'Ocultar detalhes do template' : 'Ver detalhes do template'}
+        </Button>
+        <Text size="xs" c="dimmed">
+          O que é cada campo, regras de preenchimento e estrutura da planilha.
         </Text>
-        <VariablesTable variables={state.variables} />
-      </Card>
+      </Group>
+
+      <Collapse expanded={details}>
+        <Stack>
+          {state.profile ? (
+            state.profile_notes.length > 0 && (
+              <Alert color="gray" variant="light" icon={<IconInfoCircle size={18} />} title={`${state.profile.nome}: ${state.variables.length} campos`}>
+                <List size="sm" spacing={2}>
+                  {state.profile_notes.map((n) => (
+                    <List.Item key={n}>{n}</List.Item>
+                  ))}
+                </List>
+              </Alert>
+            )
+          ) : (
+            <Alert color="blue" icon={<IconInfoCircle size={18} />} title="Template sem regras cadastradas">
+              Os campos foram criados a partir dos cabeçalhos da aba, todos como texto.
+            </Alert>
+          )}
+          <LayoutCard layout={sheet.layout} sheetName={sheet.name} onChange={(b) => choose.mutate({ sheet: sheet.name, ...b })} loading={choose.isPending} />
+          <Card withBorder>
+            <Text fw={600} mb="xs">
+              Campos da aba "{sheet.name}"
+            </Text>
+            <VariablesTable variables={state.variables} />
+          </Card>
+        </Stack>
+      </Collapse>
     </>
   );
 }

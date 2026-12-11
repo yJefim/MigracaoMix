@@ -15,6 +15,7 @@ from app.firebird.service import (
     validate_database_path,
 )
 from app.sessions.manager import Session, SessionManager
+from app.sistemas.modelo import sistema
 
 router = APIRouter(prefix="/api/connection", tags=["conexão"], dependencies=[Depends(require_auth)])
 
@@ -48,18 +49,27 @@ class PathBody(BaseModel):
 
 
 class ConnectBody(PathBody):
-    user: str = Field(default="SYSDBA", max_length=64)
-    password: SecretStr = Field(max_length=128)
+    user: str | None = Field(default=None, max_length=64)
+    password: SecretStr | None = Field(default=None, max_length=128)
     charset: str | None = Field(default=None, max_length=32)
     host: str | None = Field(default=None, max_length=255)
     port: int | None = Field(default=None, ge=1, le=65535)
 
-    def kwargs(self) -> dict:
+    def kwargs(self, session: Session | None) -> dict:
+        """Com sistema de conexão fixa (ex.: SysPDV), usuário/senha/charset vêm do agente."""
+        fixa = sistema(session.sistema if session else None).conexao
+        if fixa:
+            user, password, charset = fixa.usuario, fixa.senha, fixa.charset
+        else:
+            if not self.password or not self.password.get_secret_value():
+                raise HTTPException(422, "Informe a senha.")
+            user = (self.user or "SYSDBA").strip()
+            password, charset = self.password.get_secret_value(), self.charset
         return {
             "database": self.database,
-            "user": self.user.strip(),
-            "password": self.password.get_secret_value(),
-            "charset": self.charset,
+            "user": user,
+            "password": password,
+            "charset": charset,
             "host": self.host,
             "port": self.port,
         }
@@ -84,13 +94,15 @@ def inspect(body: PathBody) -> dict:
 
 
 @router.post("/test")
-def test(body: ConnectBody, fb: FirebirdService = Depends(get_firebird)) -> dict:
-    return {"ok": True, "info": _handle(fb.test, **body.kwargs())}
+def test(
+    body: ConnectBody, fb: FirebirdService = Depends(get_firebird), sessions: SessionManager = Depends(get_sessions)
+) -> dict:
+    return {"ok": True, "info": _handle(fb.test, **body.kwargs(sessions.current()))}
 
 
 @router.post("")
 def connect(body: ConnectBody, session: Session = Depends(current_session), fb: FirebirdService = Depends(get_firebird)) -> dict:
-    return _handle(fb.connect, session, **body.kwargs())
+    return _handle(fb.connect, session, **body.kwargs(session))
 
 
 @router.get("")

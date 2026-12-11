@@ -1,5 +1,5 @@
-import { ActionIcon, Alert, Badge, Button, Card, Group, List, Loader, Menu, Modal, Select, Stack, Text, TextInput, Title } from '@mantine/core';
-import { IconDeviceFloppy, IconFolderOpen, IconTrash } from '@tabler/icons-react';
+import { ActionIcon, Alert, Badge, Button, Card, Group, List, Loader, Menu, Modal, Select, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
+import { IconAlertTriangle, IconCheck, IconDeviceFloppy, IconFolderOpen, IconRefresh, IconTrash, IconX } from '@tabler/icons-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useConnectionStatus } from '../features/connection/hooks';
@@ -7,6 +7,7 @@ import { CheckCard } from '../features/mapping/CheckCard';
 import { FieldsCard } from '../features/mapping/FieldsCard';
 import { FiltersCard } from '../features/mapping/FiltersCard';
 import {
+  useApplyPreset,
   useDeleteSaved,
   useLoadSaved,
   useMappingState,
@@ -36,6 +37,9 @@ export function MapeamentoPage() {
   const suggest = useSuggestions();
   const relations = useRelations(database);
   const selection = useSelection(database);
+  const applyPreset = useApplyPreset();
+  const [todasTabelas, setTodasTabelas] = useState(false);
+  const presetTried = useRef(false);
 
   // Rascunho local: a tela responde na hora e o agente recebe as mudanças logo em seguida.
   const [draft, setDraft] = useState<Mapping>(EMPTY_MAPPING);
@@ -48,6 +52,24 @@ export function MapeamentoPage() {
       setDraft(state.data.mapeamento);
       loaded.current = true;
     }
+  }, [state.data]);
+
+  // Sistema com mapeamento pronto (ex.: SysPDV × Mercadorias): aplica sozinho na primeira vez.
+  const aplicarPadrao = () =>
+    applyPreset.mutate(undefined, {
+      onSuccess: (d) => {
+        setDraft(d.mapeamento);
+        setSuggested(new Set());
+      },
+    });
+  useEffect(() => {
+    const d = state.data;
+    if (!d || !d.pronto || presetTried.current) return;
+    if (d.preset && !d.preset.aplicado && !d.mapeamento.tabela_principal) {
+      presetTried.current = true;
+      aplicarPadrao();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.data]);
 
   const change = (m: Mapping, touched?: string) => {
@@ -88,6 +110,11 @@ export function MapeamentoPage() {
   }
 
   const variables = template.data!.variables;
+  const preset = state.data?.preset;
+  const relatorio = applyPreset.data?.relatorio;
+  // Com mapeamento pronto, mostra só as tabelas que o sistema usa (sem varrer o banco todo).
+  const todas = relations.data?.relations ?? [];
+  const relacoes = preset && !todasTabelas ? todas.filter((r) => preset.tabelas.includes(r.name)) : todas;
   const problems = save.data?.problemas ?? state.data?.problemas ?? [];
   const erros = problems.filter((p) => p.nivel === 'erro');
   const gerais = problems.filter((p) => !p.variavel);
@@ -116,6 +143,55 @@ export function MapeamentoPage() {
         <SavedMenu onLoaded={(m) => setDraft(m)} />
       </Group>
 
+      {preset && (
+        <Alert
+          color={relatorio?.some((r) => r.nivel === 'erro') ? 'yellow' : 'teal'}
+          variant="light"
+          title={`Mapeamento padrão do ${preset.sistema}`}
+          icon={applyPreset.isPending ? <Loader size={16} /> : <IconCheck size={18} />}
+        >
+          <Stack gap={6}>
+            <Text size="sm">
+              {applyPreset.isPending
+                ? 'Montando o mapeamento com as tabelas do sistema…'
+                : `Usa só as tabelas ${preset.tabelas.join(', ')}. Confira e ajuste o que precisar.`}
+            </Text>
+            {relatorio && (
+              <List size="xs" spacing={2}>
+                {relatorio.map((r, i) => (
+                  <List.Item
+                    key={i}
+                    icon={
+                      r.nivel === 'ok' ? (
+                        <IconCheck size={14} color="var(--mantine-color-teal-7)" />
+                      ) : r.nivel === 'aviso' ? (
+                        <IconAlertTriangle size={14} color="var(--mantine-color-yellow-7)" />
+                      ) : (
+                        <IconX size={14} color="var(--mantine-color-red-7)" />
+                      )
+                    }
+                  >
+                    {r.mensagem}
+                  </List.Item>
+                ))}
+              </List>
+            )}
+            {applyPreset.isError && <Text c="red" size="sm">{applyPreset.error.message}</Text>}
+            <Group gap="md">
+              <Button size="xs" variant="white" leftSection={<IconRefresh size={14} />} loading={applyPreset.isPending} onClick={aplicarPadrao}>
+                Reaplicar mapeamento padrão
+              </Button>
+              <Switch
+                size="xs"
+                label="Mostrar todas as tabelas do banco"
+                checked={todasTabelas}
+                onChange={(e) => setTodasTabelas(e.currentTarget.checked)}
+              />
+            </Group>
+          </Stack>
+        </Alert>
+      )}
+
       {gerais.length > 0 && (
         <Alert color={gerais.some((p) => p.nivel === 'erro') ? 'red' : 'yellow'} variant="light">
           <List size="sm">
@@ -136,7 +212,7 @@ export function MapeamentoPage() {
             w={360}
             searchable
             placeholder="Escolha a tabela"
-            data={(relations.data?.relations ?? []).map((r) => ({ value: r.name, label: `${r.name}${r.description ? ` — ${r.description}` : ''}` }))}
+            data={relacoes.map((r) => ({ value: r.name, label: `${r.name}${r.description ? ` — ${r.description}` : ''}` }))}
             value={draft.tabela_principal}
             onChange={(v) => change(setMainTable(draft, v))}
             aria-label="Tabela principal"
@@ -160,7 +236,7 @@ export function MapeamentoPage() {
         <>
           <JoinsCard
             mapping={draft}
-            relations={relations.data?.relations ?? []}
+            relations={relacoes}
             columns={columns}
             suggestions={suggest.data?.juncoes}
             loadingSuggestions={suggest.isPending}

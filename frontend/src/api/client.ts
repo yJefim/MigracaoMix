@@ -25,6 +25,7 @@ import type {
   MappingState,
   PreviewResult,
   SavedMapping,
+  SourceSystem,
   Suggestions,
   ValidationResult,
   TemplateState,
@@ -88,7 +89,9 @@ export const api = {
   unpair: () => request<{ ok: boolean }>('/api/unpair', { method: 'POST' }),
   status: () => request<AgentStatus>('/api/status'),
   currentSession: () => request<{ session: ImportSession | null }>('/api/sessions/current'),
-  newSession: () => request<ImportSession>('/api/sessions', { method: 'POST' }),
+  sistemas: () => request<{ sistemas: SourceSystem[] }>('/api/sistemas'),
+  newSession: (sistema: string) =>
+    request<ImportSession>('/api/sessions', { method: 'POST', body: JSON.stringify({ sistema }) }),
   endSession: (id: string) => request<{ ok: boolean }>(`/api/sessions/${id}`, { method: 'DELETE' }),
 
   // Conexão Firebird
@@ -126,6 +129,7 @@ export const api = {
   // Mapeamento
   mapping: () => request<MappingState>('/api/mapping'),
   saveMapping: (m: Mapping) => request<MappingState>('/api/mapping', { method: 'PUT', body: JSON.stringify(m) }),
+  applyPreset: () => request<MappingState>('/api/mapping/preset', { method: 'POST' }),
   suggestions: () => request<Suggestions>('/api/mapping/sugestoes', { method: 'POST' }),
   validateMapping: () => request<ValidationResult>('/api/mapping/validar', { method: 'POST' }),
   previewMapping: (limite: number) => request<PreviewResult>(`/api/mapping/previa?limite=${limite}`, { method: 'POST' }),

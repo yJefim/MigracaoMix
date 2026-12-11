@@ -73,14 +73,24 @@ export interface ConnectionStatus {
 
 export interface ConnectRequest {
   database: string;
-  user: string;
-  password: string;
+  user?: string;
+  password?: string;
   charset?: string | null;
   host?: string | null;
 }
 
+export interface SourceSystem {
+  id: string;
+  nome: string;
+  descricao: string;
+  disponivel: boolean;
+  conexao_simplificada: boolean;
+  templates_com_mapeamento: string[];
+}
+
 export interface ImportSession {
   id: string;
+  sistema: string;
   created_at: string;
   last_activity: string;
   stage: StepKey;
@@ -241,6 +251,7 @@ export interface FixedCondition {
 export interface Join {
   tabela: string;
   tipo: 'LEFT' | 'INNER';
+  modo: 'todos' | 'primeiro';
   condicoes: JoinCondition[];
   condicoes_fixas: FixedCondition[];
 }
@@ -276,9 +287,19 @@ export interface MappingProblem {
   variavel: string | null;
 }
 
+export interface MappingPreset {
+  sistema: string;
+  descricao: string;
+  tabelas: string[];
+  aplicado: boolean;
+}
+
 export interface MappingState {
   mapeamento: Mapping;
   problemas: MappingProblem[];
+  sistema: string;
+  preset: MappingPreset | null;
+  relatorio?: { nivel: 'ok' | 'aviso' | 'erro'; mensagem: string }[];
   pronto: boolean;
   banco: string | null;
   template: string | null;

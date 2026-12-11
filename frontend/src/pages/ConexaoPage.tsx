@@ -13,7 +13,7 @@ import {
   TextInput,
   Title,
 } from '@mantine/core';
-import { IconAlertCircle, IconCircleCheck, IconFolderOpen, IconPlugConnected, IconPlus } from '@tabler/icons-react';
+import { IconAlertCircle, IconCircleCheck, IconFolderOpen, IconPlugConnected } from '@tabler/icons-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ConnectedCard } from '../features/connection/ConnectedCard';
 import {
@@ -23,7 +23,8 @@ import {
   usePickFile,
   useTestConnection,
 } from '../features/connection/hooks';
-import { useAgentStatus, useCurrentSession, useNewSession } from '../features/session/hooks';
+import { useAgentStatus, useCurrentSession, useCurrentSystem } from '../features/session/hooks';
+import { NewImportButton } from '../features/session/NewImportButton';
 import type { ConnectRequest } from '../types/api';
 import { formatBytes, formatNumber } from '../utils/format';
 
@@ -39,7 +40,7 @@ export function ConexaoPage() {
   const session = useCurrentSession();
   const status = useAgentStatus();
   const conn = useConnectionStatus();
-  const newSession = useNewSession();
+  const sistema = useCurrentSystem();
 
   const [database, setDatabase] = useState('');
   const [user, setUser] = useState('SYSDBA');
@@ -71,9 +72,7 @@ export function ConexaoPage() {
           Cada importação é uma operação independente. Inicie uma nova para conectar um banco.
         </Alert>
         <Group>
-          <Button leftSection={<IconPlus size={18} />} loading={newSession.isPending} onClick={() => newSession.mutate()}>
-            Nova importação
-          </Button>
+          <NewImportButton />
         </Group>
       </Stack>
     );
@@ -83,13 +82,13 @@ export function ConexaoPage() {
   const active = conn.data?.connection;
   const header = inspect.data?.header;
 
-  const request = (): ConnectRequest => ({
-    database: database.trim(),
-    user: user.trim(),
-    password,
-    charset: charset || null,
-    host: host.trim() || null,
-  });
+  // Sistemas como o SysPDV: usuário, senha e charset ficam no agente — só o arquivo é pedido.
+  const simples = !!sistema?.conexao_simplificada;
+  const request = (): ConnectRequest =>
+    simples
+      ? { database: database.trim(), host: host.trim() || null }
+      : { database: database.trim(), user: user.trim(), password, charset: charset || null, host: host.trim() || null };
+  const podeConectar = !!database && (simples || !!password);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -106,8 +105,12 @@ export function ConexaoPage() {
   return (
     <Stack maw={960}>
       <div>
-        <Title order={2}>Conexão</Title>
-        <Text c="dimmed">Conecte um banco Firebird. O acesso é sempre somente leitura.</Text>
+        <Title order={2}>Conexão{sistema ? ` — ${sistema.nome}` : ''}</Title>
+        <Text c="dimmed">
+          {simples
+            ? `Escolha o arquivo do banco do ${sistema!.nome}. Usuário, senha e charset já estão configurados. O acesso é sempre somente leitura.`
+            : 'Conecte um banco Firebird. O acesso é sempre somente leitura.'}
+        </Text>
       </div>
 
       {client && !client.ok && (
@@ -153,6 +156,7 @@ export function ConexaoPage() {
                 </Alert>
               )}
 
+              {!simples && (
               <SimpleGrid cols={{ base: 1, sm: 3 }}>
                 <TextInput label="Usuário" value={user} onChange={(e) => setUser(e.currentTarget.value)} required />
                 <PasswordInput
@@ -170,6 +174,7 @@ export function ConexaoPage() {
                   allowDeselect={false}
                 />
               </SimpleGrid>
+              )}
 
               <Accordion variant="contained">
                 <Accordion.Item value="avancado">
@@ -199,7 +204,7 @@ export function ConexaoPage() {
                 <Button
                   variant="default"
                   loading={test.isPending}
-                  disabled={!database || !password || client?.ok === false}
+                  disabled={!podeConectar || client?.ok === false}
                   onClick={() => test.mutate(request())}
                 >
                   Testar conexão
@@ -208,7 +213,7 @@ export function ConexaoPage() {
                   type="submit"
                   leftSection={<IconPlugConnected size={18} />}
                   loading={connect.isPending}
-                  disabled={!database || !password || client?.ok === false || header?.supported === false}
+                  disabled={!podeConectar || client?.ok === false || header?.supported === false}
                 >
                   Conectar
                 </Button>

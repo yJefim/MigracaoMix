@@ -1,25 +1,23 @@
 import { Alert, Badge, Button, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
-import { IconPlus, IconX } from '@tabler/icons-react';
-import { useNavigate } from 'react-router-dom';
+import { IconX } from '@tabler/icons-react';
 import { STEPS } from '../app/steps';
 import { useConnectionStatus } from '../features/connection/hooks';
 import { useTemplate } from '../features/template/hooks';
-import { useAgentStatus, useCurrentSession, useEndSession, useNewSession } from '../features/session/hooks';
+import { useAgentStatus, useCurrentSession, useCurrentSystem, useEndSession } from '../features/session/hooks';
+import { NewImportButton } from '../features/session/NewImportButton';
 import { formatBytes } from '../utils/format';
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('pt-BR');
 
 export function DashboardPage() {
-  const navigate = useNavigate();
   const status = useAgentStatus();
   const session = useCurrentSession();
-  const newSession = useNewSession();
+  const sistema = useCurrentSystem();
   const endSession = useEndSession();
   const conn = useConnectionStatus();
   const db = conn.data?.connection;
   const tpl = useTemplate(session.data?.id).data;
 
-  const start = () => newSession.mutate(undefined, { onSuccess: () => navigate('/conexao') });
   const current = session.data;
 
   return (
@@ -29,9 +27,7 @@ export function DashboardPage() {
           <Title order={2}>Dashboard</Title>
           <Text c="dimmed">Cada importação é uma operação independente.</Text>
         </div>
-        <Button leftSection={<IconPlus size={18} />} onClick={start} loading={newSession.isPending}>
-          Nova importação
-        </Button>
+        <NewImportButton />
       </Group>
 
       {current && (
@@ -39,7 +35,6 @@ export function DashboardPage() {
           Iniciar uma nova importação encerra a atual e apaga seus arquivos temporários.
         </Alert>
       )}
-      {newSession.isError && <Alert color="red">{newSession.error.message}</Alert>}
 
       <SimpleGrid cols={{ base: 1, sm: 3 }}>
         <Card withBorder>
@@ -48,7 +43,10 @@ export function DashboardPage() {
           </Text>
           {current ? (
             <Stack gap={4} mt="xs">
-              <Text fw={600}>Sessão {current.id.slice(0, 8)}</Text>
+              <Text fw={600}>Migração {sistema?.nome ?? ''}</Text>
+              <Text size="xs" c="dimmed">
+                Sessão {current.id.slice(0, 8)}
+              </Text>
               <Text size="sm">Iniciada em {fmt(current.created_at)}</Text>
               <Text size="sm">
                 Etapa: <Badge variant="light">{STEPS.find((st) => st.key === current.stage)?.label ?? current.stage}</Badge>

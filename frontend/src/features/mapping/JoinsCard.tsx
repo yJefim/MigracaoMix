@@ -88,6 +88,19 @@ export function JoinsCard({ mapping, relations, columns, suggestions, loadingSug
                     />
                   </Group>
                 </Table.Td>
+                <Table.Td w={230}>
+                  <Select
+                    size="xs"
+                    aria-label={`Registros de ${j.tabela}`}
+                    data={[
+                      { value: 'todos', label: 'Todos os registros' },
+                      { value: 'primeiro', label: 'Só o primeiro (1 por linha)' },
+                    ]}
+                    value={j.modo}
+                    onChange={(v) => v && updateJoin(j.tabela, { modo: v as Join['modo'] })}
+                    allowDeselect={false}
+                  />
+                </Table.Td>
                 <Table.Td w={40}>
                   <ActionIcon variant="subtle" color="red" aria-label={`Remover ${j.tabela}`} onClick={() => onChange(removeJoin(mapping, j.tabela))}>
                     <IconTrash size={16} />
@@ -114,7 +127,7 @@ export function JoinsCard({ mapping, relations, columns, suggestions, loadingSug
                 <Button
                   size="xs"
                   variant="white"
-                  onClick={() => addJoin({ tabela: s.tabela, tipo: 'LEFT', condicoes: s.condicoes, condicoes_fixas: [] })}
+                  onClick={() => addJoin({ tabela: s.tabela, tipo: 'LEFT', modo: 'todos', condicoes: s.condicoes, condicoes_fixas: [] })}
                 >
                   Adicionar
                 </Button>
@@ -225,6 +238,7 @@ function AddJoin({
               onAdd({
                 tabela: destino!,
                 tipo: 'LEFT',
+                modo: 'todos',
                 condicoes: [{ tabela_origem: origem!, coluna_origem: colOrigem!, coluna_destino: colDestino! }],
                 condicoes_fixas: [],
               });

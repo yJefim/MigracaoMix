@@ -6,8 +6,8 @@ const base: Mapping = {
   ...EMPTY_MAPPING,
   tabela_principal: 'PRODUTO',
   juncoes: [
-    { tabela: 'SECAO', tipo: 'LEFT', condicoes: [{ tabela_origem: 'PRODUTO', coluna_origem: 'SEC_COD', coluna_destino: 'SEC_COD' }], condicoes_fixas: [] },
-    { tabela: 'GRUPO', tipo: 'LEFT', condicoes: [{ tabela_origem: 'SECAO', coluna_origem: 'GRP', coluna_destino: 'GRP' }], condicoes_fixas: [] },
+    { tabela: 'SECAO', tipo: 'LEFT', modo: 'todos', condicoes: [{ tabela_origem: 'PRODUTO', coluna_origem: 'SEC_COD', coluna_destino: 'SEC_COD' }], condicoes_fixas: [] },
+    { tabela: 'GRUPO', tipo: 'LEFT', modo: 'todos', condicoes: [{ tabela_origem: 'SECAO', coluna_origem: 'GRP', coluna_destino: 'GRP' }], condicoes_fixas: [] },
   ],
   filtros: [{ tabela: 'SECAO', coluna: 'ATIVA', operador: '=', valor: 'S' }],
   campos: {

@@ -160,10 +160,28 @@ class FirebirdService:
             port=port,
         )
 
+    def _open(self, params: ConnectionParams) -> ReadOnlyConnection:
+        """Conecta; com charset AUTO, usa o charset padrão do próprio banco.
+
+        Para descobrir o charset do banco é preciso uma primeira conexão (o charset não
+        fica no cabeçalho do arquivo). Bancos com charset NONE usam WIN1252, o padrão
+        dos sistemas brasileiros.
+        """
+        if params.charset != "AUTO":
+            return self.driver.connect(params)
+        params.charset = None
+        probe = self.driver.connect(params)
+        try:
+            db_charset = (probe.info.database_charset or "NONE").upper()
+        finally:
+            probe.close()
+        params.charset = db_charset if db_charset not in ("NONE", "OCTETS") else "WIN1252"
+        return self.driver.connect(params)
+
     def test(self, **kwargs) -> dict:
         """Abre uma conexão, lê as informações e fecha imediatamente."""
         params = self._params(**kwargs)
-        conn = self.driver.connect(params)
+        conn = self._open(params)
         try:
             return conn.info.public()
         finally:
@@ -172,7 +190,7 @@ class FirebirdService:
     def connect(self, session: Session, **kwargs) -> dict:
         params = self._params(**kwargs)
         self.disconnect(session)  # trocar de banco fecha o anterior
-        conn = self.driver.connect(params)
+        conn = self._open(params)
         active = ActiveConnection(
             conn=conn,
             database=params.database,
@@ -197,6 +215,7 @@ class FirebirdService:
         # Nada escolhido em um banco pode valer para outro.
         session.extras.pop("selected_tables", None)
         session.extras.pop("mapping", None)
+        session.extras.pop("preset_aplicado", None)
         session.stage = Stage.CONEXAO
         log.info("Desconectado de %s", active.database.name)
         return True

@@ -96,3 +96,15 @@ mensagem clara, e uma falha ao fechar cursor não esconde mais o erro original.
   enquanto, uma linha por produto.
 - Condições de relacionamento 1:N só se resolvem com condição fixa; agregações (somar
   estoque de todas as lojas) ficam para uma próxima etapa, se forem necessárias.
+
+## Atualização: sistemas de origem (SysPDV)
+
+- **Nova importação** pergunta o sistema de origem: SysPDV, GDoor (em breve),
+  EasyAssist (em breve) ou Outros.
+- **SysPDV:** conexão só com o arquivo (usuário, senha e charset no agente) e
+  **mapeamento padrão para Mercadorias**, aplicado sozinho com as 9 tabelas e os 16 campos
+  definidos — ver [`docs/sistemas/syspdv.md`](../sistemas/syspdv.md).
+- Novo modo de relacionamento **"só o primeiro registro"** (usado em PRODUTOAUX).
+- Tela Template enxuta: detalhes dos campos atrás de "Ver detalhes do template".
+- **265 testes no agente** (17 novos do SysPDV, com banco de teste das mesmas tabelas),
+  16 na interface, fluxo completo no navegador sem erros.

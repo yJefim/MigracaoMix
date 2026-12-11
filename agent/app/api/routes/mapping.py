@@ -15,6 +15,8 @@ from app.mapping.modelo import Mapeamento, validar_estrutura
 from app.mapping.sugestoes import sugerir_campos, sugerir_juncoes
 from app.perfis.modelo import Variavel
 from app.sessions.manager import Session, Stage
+from app.sistemas.modelo import Preset, sistema
+from app.sistemas.preset import aplicar_preset, tabelas_do_preset
 
 router = APIRouter(prefix="/api/mapping", tags=["mapeamento"], dependencies=[Depends(require_auth)])
 
@@ -36,6 +38,16 @@ class Contexto:
     @property
     def variaveis(self) -> list[Variavel]:
         return self.template.variables()[0] if self.template else []
+
+    @property
+    def template_id(self) -> str | None:
+        if not self.template:
+            return None
+        rec = self.template.recognition()
+        return rec.perfil_id if rec else self.template.library_id
+
+    def preset(self) -> Preset | None:
+        return sistema(self.session.sistema).preset(self.template_id)
 
     def exigir(self) -> tuple[ActiveConnection, list[Variavel]]:
         faltando = []
@@ -68,9 +80,21 @@ def _estado(ctx: Contexto) -> dict:
     problemas = []
     if ctx.active and ctx.template:
         problemas = [p.model_dump() for p in validar_estrutura(ctx.active.get_schema(), m, ctx.variaveis)]
+    preset = ctx.preset()
+    info_preset = None
+    if preset:
+        sis = sistema(ctx.session.sistema)
+        info_preset = {
+            "sistema": sis.nome,
+            "descricao": preset.descricao,
+            "tabelas": tabelas_do_preset(ctx.active.get_schema(), preset) if ctx.active else preset.nomes_tabelas(),
+            "aplicado": bool(ctx.session.extras.get("preset_aplicado")),
+        }
     return {
         "mapeamento": m.model_dump(mode="json"),
         "problemas": problemas,
+        "sistema": ctx.session.sistema,
+        "preset": info_preset,
         "pronto": bool(ctx.active and ctx.template),
         "banco": ctx.active.database.name if ctx.active else None,
         "template": ctx.template.stored.file_name if ctx.template else None,
@@ -89,6 +113,22 @@ def put_mapping(body: Mapeamento, ctx: Contexto = Depends(contexto)) -> dict:
     servico.guardar(ctx.session, body)
     ctx.session.stage = Stage.MAPEAMENTO
     return _estado(ctx)
+
+
+@router.post("/preset")
+def aplicar_mapeamento_padrao(ctx: Contexto = Depends(contexto)) -> dict:
+    """Monta o mapeamento padrão do sistema de origem para o template escolhido."""
+    active, variaveis = ctx.exigir()
+    preset = ctx.preset()
+    if preset is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Não há mapeamento padrão para este sistema e template.")
+    m, relatorio = aplicar_preset(active.get_schema(), preset, variaveis)
+    atual = servico.obter(ctx.session)
+    m.envio, m.csosn_para_cst = atual.envio, atual.csosn_para_cst  # preserva opções já escolhidas
+    servico.guardar(ctx.session, m)
+    ctx.session.extras["preset_aplicado"] = True
+    ctx.session.stage = Stage.MAPEAMENTO
+    return {**_estado(ctx), "relatorio": relatorio}
 
 
 @router.post("/sugestoes")

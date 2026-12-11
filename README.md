@@ -21,6 +21,7 @@ existentes, sem nunca alterar o banco de origem nem o arquivo modelo.
 | [07 — Plano de fases](docs/07-plano-de-fases.md) | Fases 1 a 8 e status |
 | [08 — Decisões](docs/08-decisoes.md) | Decisões adotadas e pendentes |
 | [Relatórios de fase](docs/fases/) | O que foi entregue em cada fase |
+| [Sistemas de origem](docs/sistemas/) | SysPDV: conexão e mapeamento padrão |
 
 ## Como usar no Windows
 

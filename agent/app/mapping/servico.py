@@ -73,11 +73,11 @@ def validar_completo(conn: ReadOnlyConnection, schema: Schema, m: Mapeamento, va
 
     cons = consulta_mod.montar(schema, m)
     inicio = time.perf_counter()
-    _, r1 = conn.select(cons.contagem, cons.parametros)
+    _, r1 = conn.select(cons.contagem, cons.parametros_contagem)
     _, r2 = conn.select(cons.contagem_principal, cons.parametros_principal)
     duplicados = 0
     if cons.duplicados:
-        _, r3 = conn.select(cons.duplicados, cons.parametros)
+        _, r3 = conn.select(cons.duplicados, cons.parametros_contagem)
         duplicados = int(r3[0][0])
     linhas, principal = int(r1[0][0]), int(r2[0][0])
     resultado["contagens"] = {

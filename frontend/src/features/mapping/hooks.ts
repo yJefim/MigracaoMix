@@ -14,6 +14,14 @@ export function useSaveMapping() {
   });
 }
 
+export function useApplyPreset() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.applyPreset,
+    onSuccess: (data) => qc.setQueryData<MappingState>(MAPPING_KEY, data),
+  });
+}
+
 export const useSuggestions = () => useMutation({ mutationFn: api.suggestions });
 export const useValidate = () => useMutation({ mutationFn: api.validateMapping });
 export const usePreview = () => useMutation({ mutationFn: (limite: number) => api.previewMapping(limite) });

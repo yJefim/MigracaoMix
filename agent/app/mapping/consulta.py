@@ -23,8 +23,9 @@ class Consulta:
     select: str  # sem FIRST: use ``com_limite`` para prévia
     contagem: str  # COUNT(*) com junções e filtros
     contagem_principal: str  # COUNT(*) só da principal com filtros que não dependem de junções
-    parametros: list[str]
+    parametros: list[str]  # do SELECT (subconsultas + junções + filtros, na ordem do texto)
     parametros_principal: list[str]
+    parametros_contagem: list[str]  # da contagem e da detecção de duplicados (junções + filtros)
     colunas: list[tuple[str, str]]  # (tabela, coluna) na ordem de C0, C1…
     chave: list[str] = field(default_factory=list)  # colunas da PK da principal (K0…)
     duplicados: str | None = None  # quantos registros da principal aparecem mais de uma vez
@@ -41,6 +42,7 @@ def montar(schema: Schema, m: Mapeamento) -> Consulta:
     alias = {m.tabela_principal: "t0"}
     for i, j in enumerate(m.juncoes, start=1):
         alias[j.tabela] = f"t{i}"
+    primeiro = {j.tabela: j for j in m.juncoes if j.modo == "primeiro"}
 
     colunas: list[tuple[str, str]] = []
     for o in m.campos.values():
@@ -50,7 +52,15 @@ def montar(schema: Schema, m: Mapeamento) -> Consulta:
     principal = schema.get(m.tabela_principal)  # type: ignore[arg-type]
     chave = list(principal.primary_key) if principal else []
 
-    sel = [f"{alias[t]}.{q(c)} AS C{i}" for i, (t, c) in enumerate(colunas)]
+    sel: list[str] = []
+    params_sel: list[str] = []
+    for i, (t, c) in enumerate(colunas):
+        if t in primeiro:
+            sub, ps = _subconsulta(schema, primeiro[t], alias, c)
+            sel.append(f"{sub} AS C{i}")
+            params_sel += ps
+        else:
+            sel.append(f"{alias[t]}.{q(c)} AS C{i}")
     sel += [f"t0.{q(c)} AS K{i}" for i, c in enumerate(chave)]
     if not sel:
         sel = ["1 AS VAZIO"]
@@ -58,6 +68,8 @@ def montar(schema: Schema, m: Mapeamento) -> Consulta:
     joins_sql: list[str] = []
     parametros: list[str] = []
     for j in m.juncoes:
+        if j.modo == "primeiro":
+            continue  # entra como subconsulta no SELECT
         cond = [f"{alias[j.tabela]}.{q(c.coluna_destino)} = {alias[c.tabela_origem]}.{q(c.coluna_origem)}" for c in j.condicoes]
         for cf in j.condicoes_fixas:
             cond.append(f"{alias[j.tabela]}.{q(cf.coluna)} = ?")
@@ -101,9 +113,25 @@ def montar(schema: Schema, m: Mapeamento) -> Consulta:
         select=select,
         contagem=contagem,
         contagem_principal=contagem_principal,
-        parametros=parametros + params_where,
+        parametros=params_sel + parametros + params_where,
         parametros_principal=params_principal,
+        parametros_contagem=parametros + params_where,
         colunas=colunas,
         chave=chave,
         duplicados=duplicados,
     )
+
+
+def _subconsulta(schema: Schema, j, alias: dict[str, str], coluna: str) -> tuple[str, list[str]]:
+    """``(SELECT FIRST 1 s.coluna FROM tabela s WHERE <ligação> ORDER BY <chave>)``"""
+    s = f"s{alias[j.tabela][1:]}"
+    cond = [f"{s}.{q(c.coluna_destino)} = {alias[c.tabela_origem]}.{q(c.coluna_origem)}" for c in j.condicoes]
+    params: list[str] = []
+    for cf in j.condicoes_fixas:
+        cond.append(f"{s}.{q(cf.coluna)} = ?")
+        params.append(cf.valor)
+    rel = schema.get(j.tabela)
+    ordem_cols = list(rel.primary_key) if rel and rel.primary_key else [c.coluna_destino for c in j.condicoes]
+    ordem = ", ".join(f"{s}.{q(c)}" for c in ordem_cols)
+    sql = f"(SELECT FIRST 1 {s}.{q(coluna)} FROM {q(j.tabela)} {s} WHERE {' AND '.join(cond)} ORDER BY {ordem})"
+    return sql, params

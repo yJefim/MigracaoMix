@@ -1,0 +1,36 @@
+{
+  "sistemas": [
+    {
+      "id": "syspdv",
+      "nome": "SysPDV",
+      "descricao": "Banco Firebird do SysPDV. Basta escolher o arquivo .FDB.",
+      "disponivel": true,
+      "conexao": {
+        "usuario": "SYSDBA",
+        "senha": "masterkey",
+        "charset": "AUTO"
+      },
+      "presets": {
+        "mercadorias": "syspdv_mercadorias.json"
+      }
+    },
+    {
+      "id": "gdoor",
+      "nome": "GDoor",
+      "descricao": "Em desenvolvimento.",
+      "disponivel": false
+    },
+    {
+      "id": "easyassist",
+      "nome": "EasyAssist",
+      "descricao": "Em desenvolvimento.",
+      "disponivel": false
+    },
+    {
+      "id": "outros",
+      "nome": "Outros",
+      "descricao": "Qualquer banco Firebird: informe usuário, senha e charset e monte o mapeamento manualmente.",
+      "disponivel": true
+    }
+  ]
+}
