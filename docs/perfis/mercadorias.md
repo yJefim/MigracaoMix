@@ -1,4 +1,4 @@
-# Variáveis do template Mercadorias (versão 4)
+# Variáveis do template Mercadorias (versão 5)
 
 Gerado a partir de `agent/app/perfis/mercadorias.json` (fonte oficial). Cabeçalhos e descrições foram copiados do próprio template; obrigatoriedade e regras de preenchimento foram definidas pelo usuário em 11/12/2026.
 
@@ -18,7 +18,7 @@ Gerado a partir de `agent/app/perfis/mercadorias.json` (fonte oficial). Cabeçal
 |---|---|---|---|---|---|---|
 | B | codigo | `codigo` | texto | **sim** | não pode repetir; vazio → numera 1, 2, 3… | Obrigatório. Se a mercadoria não tiver código na origem, é gerada uma numeração a partir de 1 (pulando códigos já usados por outras mercadorias). |
 | C | descrição | `descricao` | texto | **sim** |  | O sistema de destino organiza mercadorias principais e variações a partir da descrição. |
-| D | gtin/ean | `gtin_ean` | texto | não | 8/13/14 dígitos | Opcional. Somente números, com 8, 13 ou 14 dígitos. Gravado como texto para não perder zeros à esquerda. |
+| D | gtin/ean | `gtin_ean` | texto | não | 8/13/14 dígitos; remove letras e símbolos; completa com zeros até o padrão | Opcional. Só números: letras, espaços e símbolos são removidos. Se faltar dígito, completa com zeros à esquerda até o próximo padrão (até 7 dígitos → 8; de 9 a 12 → 13). Com mais de 14 dígitos, aparece como inconsistência. |
 | E | embalagem | `embalagem` | texto | **sim** | até 6 caracteres; vazio → **UN** | Obrigatório. Sem embalagem na origem, preenche com UN. |
 | F | ncm | `ncm` | texto | **sim** | 8 dígitos; completa com zeros até 8 | Obrigatório. Código numérico de 8 dígitos; quando vier com menos, completa com zeros à esquerda. |
 | G | cest | `cest` | texto | não | 7 dígitos | Opcional. Quando informado, 7 dígitos. |
@@ -85,10 +85,10 @@ Quando o sistema de origem usa CSOSN (Simples Nacional), a etapa de mapeamento l
 ## Ordem das transformações
 
 1. Envio opcional desligado (estoque) → célula vazia.
-2. Limpeza do texto; balança S/N, 1/0, Sim/Não → T/F.
+2. Limpeza do texto; balança S/N, 1/0, Sim/Não → T/F; código de barras só com números.
 3. CSOSN → CST pela tabela escolhida.
 4. Vazio → numeração (código) ou valor padrão (UN, GERAL, F).
-5. Zeros à esquerda (NCM 8 dígitos, CST 2 dígitos).
+5. Zeros à esquerda (NCM 8 dígitos, CST 2 dígitos, código de barras até 8, 13 ou 14).
 6. Casas fixas (preço, custo e estoque com 2 casas, arredondamento comercial; exibidos com vírgula).
 7. Validação final — o que sobrar aparece como inconsistência antes de gerar.
 

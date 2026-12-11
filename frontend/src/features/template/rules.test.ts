@@ -17,6 +17,13 @@ const v = (regras: TemplateVariable['regras'], extra: Partial<TemplateVariable> 
 });
 
 describe('describeRules', () => {
+  it('descreve a limpeza do código de barras', () => {
+    expect(describeRules(v({ somente_digitos: true, comprimentos: [8, 13, 14] }, { somente_numeros: true, completar_ate_padrao: true }))).toEqual([
+      '8/13/14 dígitos',
+      'remove letras e símbolos',
+      'completa com zeros até o padrão',
+    ]);
+  });
   it('descreve as transformações', () => {
     expect(describeRules(v({ casas_decimais: 2, minimo: '0' }, { casas_fixas: 2 }))).toEqual(['sempre 2 casas', '≥ 0']);
     expect(describeRules(v({ somente_digitos: true, comprimentos: [8] }, { completar_zeros: 8 }))).toEqual([

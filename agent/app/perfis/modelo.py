@@ -57,6 +57,8 @@ class Variavel(BaseModel):
     padrao: str | None = None  # valor gravado quando a origem vem vazia ou não foi mapeada
     gerar_sequencia: bool = False  # numera 1, 2, 3… quando a origem vem vazia
     completar_zeros: int | None = None  # zeros à esquerda até N dígitos (ex.: NCM 8)
+    somente_numeros: bool = False  # remove letras, espaços e símbolos, deixando só os dígitos
+    completar_ate_padrao: bool = False  # zeros à esquerda até o próximo comprimento aceito (ex.: EAN 8/13/14)
     casas_fixas: int | None = None  # arredonda e grava sempre com N casas (ex.: preço 2)
     conversao: Literal["csosn_cst"] | None = None  # CSOSN → CST escolhido pelo usuário
     envio_opcional: bool = False  # o usuário escolhe na migração se envia (ex.: estoque)

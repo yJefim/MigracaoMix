@@ -200,6 +200,8 @@ export interface TemplateVariable {
   padrao?: string | null;
   gerar_sequencia?: boolean;
   completar_zeros?: number | null;
+  somente_numeros?: boolean;
+  completar_ate_padrao?: boolean;
   casas_fixas?: number | null;
   conversao?: 'csosn_cst' | null;
   envio_opcional?: boolean;

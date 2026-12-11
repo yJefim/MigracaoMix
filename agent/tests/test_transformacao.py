@@ -151,6 +151,32 @@ def test_opcionais_podem_ficar_vazios(chave):
     assert r.valor in (None, "") and not r.problemas
 
 
-def test_ean_somente_numeros():
-    assert ap("gtin_ean", "7891000100103").problemas == []
-    assert ap("gtin_ean", "789-1000100103").problemas[0].nivel == "erro"
+@pytest.mark.parametrize(
+    ("origem", "esperado"),
+    [
+        ("7891000100103", "7891000100103"),  # 13 dígitos: mantém
+        ("17891000100100", "17891000100100"),  # 14 dígitos: mantém
+        ("78910001", "78910001"),  # 8 dígitos: mantém
+        ("789-1000.100103", "7891000100103"),  # símbolos removidos
+        (" 7891 0001 ", "78910001"),  # espaços removidos
+        ("SEM GTIN", None),  # nada sobra: vazio
+        ("12345", "00012345"),  # 5 dígitos → 8
+        ("A1234567B", "01234567"),  # letras removidas, 7 dígitos → 8
+        ("123456789", "0000123456789"),  # 9 dígitos → 13
+        ("789100010010", "0789100010010"),  # 12 dígitos (UPC) → 13
+        (7891000100103, "7891000100103"),  # número
+    ],
+)
+def test_ean_so_numeros_e_completa_padrao(origem, esperado):
+    r = ap("gtin_ean", origem)
+    assert r.valor == esperado and not r.problemas
+
+
+def test_ean_ajustes_explicados():
+    assert ap("gtin_ean", "789-1000.100103").ajustes == ["gtin/ean '789-1000.100103': caracteres removidos → 7891000100103"]
+    assert ap("gtin_ean", "12345").ajustes == ["gtin/ean 12345 completado com zeros para 00012345"]
+
+
+def test_ean_com_mais_de_14_digitos_e_erro():
+    r = ap("gtin_ean", "789100010010312")
+    assert r.valor == "789100010010312" and r.problemas[0].nivel == "erro"

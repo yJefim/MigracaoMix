@@ -26,7 +26,9 @@ export function describeRules(v: TemplateVariable): string[] {
   if (r.valores?.length) out.push(r.valores.join(' | '));
   if (r.separador) out.push(`vários, separados por "${r.separador}"`);
   if (r.unico) out.push('não pode repetir');
+  if (v.somente_numeros) out.push('remove letras e símbolos');
   if (v.completar_zeros) out.push(`completa com zeros até ${v.completar_zeros}`);
+  if (v.completar_ate_padrao) out.push('completa com zeros até o padrão');
   if (v.conversao === 'csosn_cst') out.push('converte CSOSN → CST');
   if (v.gerar_sequencia) out.push('vazio → numera 1, 2, 3…');
   else if (v.padrao != null) out.push(`vazio → ${v.padrao}`);

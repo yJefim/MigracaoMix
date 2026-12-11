@@ -100,7 +100,7 @@ def test_remover_e_nova_importacao_limpam_template(api):
 
 def test_lista_de_perfis(api):
     perfis = api.get("/api/template/profiles").json()["profiles"]
-    assert {"id": "mercadorias", "nome": "Mercadorias", "aba": "Mercadorias", "variaveis": 48, "versao": 4} in perfis
+    assert {"id": "mercadorias", "nome": "Mercadorias", "aba": "Mercadorias", "variaveis": 48, "versao": 5} in perfis
 
 
 # ----------------------------------------------------------------------------- biblioteca

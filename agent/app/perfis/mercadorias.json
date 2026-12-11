@@ -1,7 +1,7 @@
 {
   "id": "mercadorias",
   "nome": "Mercadorias",
-  "versao": 4,
+  "versao": 5,
   "aba": "Mercadorias",
   "linha_cabecalho": 1,
   "linha_inicio_dados": 3,
@@ -52,7 +52,9 @@
           14
         ]
       },
-      "observacao": "Opcional. Somente números, com 8, 13 ou 14 dígitos. Gravado como texto para não perder zeros à esquerda."
+      "observacao": "Opcional. Letras, espaços e símbolos são removidos, ficando só os números. Se faltar dígito, completa com zeros à esquerda até o próximo padrão: até 7 dígitos → 8; de 9 a 12 → 13. Com mais de 14 dígitos, aparece como inconsistência. Gravado como texto.",
+      "somente_numeros": true,
+      "completar_ate_padrao": true
     },
     {
       "chave": "embalagem",

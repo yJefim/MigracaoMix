@@ -52,6 +52,7 @@
 | D46 | Botão "Próximo" ao fim de cada etapa | Pedido do usuário: avançar sem procurar no menu |
 | D47 | O processamento **não gera** a planilha se algum relacionamento repetir registros da tabela principal; a mensagem aponta a tabela e o máximo por registro | No primeiro teste real, PIS/COFINS dobraram os 15.538 produtos |
 | D48 | "Só o primeiro registro" pode ser encadeado (tabela ligada a outra "só o primeiro"), numa única subconsulta | IMPOSTOS_FEDERAIS depende de IMPOSTOS_FEDERAIS_PRODUTOS |
+| D49 | Código de barras: só números (remove letras e símbolos) e zeros à esquerda até o próximo padrão (8, 13 ou 14); sem números → vazio; mais de 14 → inconsistência | Pedido do usuário |
 
 ## Decisões pendentes (premissas provisórias)
 

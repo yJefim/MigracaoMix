@@ -2,10 +2,10 @@
 
 Ordem, para cada variável de cada linha:
 1. envio opcional desligado (ex.: estoque)  → célula fica vazia;
-2. normalização (texto sem espaços nas pontas; lógico → T/F);
+2. normalização (texto sem espaços nas pontas; lógico → T/F; só dígitos, se a variável pedir);
 3. conversão CSOSN → CST, pela tabela escolhida pelo usuário;
 4. vazio → numeração automática (código) ou valor padrão (UN, GERAL, F);
-5. zeros à esquerda (NCM com 8 dígitos);
+5. zeros à esquerda (NCM com 8 dígitos; EAN até 8, 13 ou 14);
 6. casas decimais fixas (preço com 2 casas);
 7. validação final pelas regras da variável.
 
@@ -15,6 +15,7 @@ problema que sobrar vai em ``problemas``.
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -109,6 +110,16 @@ def aplicar(v: Variavel, valor: Any, ctx: Contexto) -> Resultado:
         elif chave in _FALSO:
             r.valor = "F"
 
+    # 2b. Somente números (ex.: código de barras "789-1000.100103" → "7891000100103")
+    if v.somente_numeros and not _vazio(r.valor):
+        original = _como_texto(r.valor)
+        digitos = re.sub(r"\D", "", original)
+        if digitos != original:
+            r.ajustes.append(
+                f"{v.cabecalho} {original!r}: caracteres removidos" + (f" → {digitos}" if digitos else " (ficou vazio)")
+            )
+        r.valor = digitos or None
+
     # 3. CSOSN → CST
     if v.conversao == "csosn_cst" and not _vazio(r.valor):
         codigo = _como_texto(r.valor)
@@ -138,6 +149,14 @@ def aplicar(v: Variavel, valor: Any, ctx: Contexto) -> Resultado:
             r.ajustes.append(f"{v.cabecalho} {texto} completado para {r.valor}")
         elif texto.isdigit():
             r.valor = texto
+
+    # 5b. Zeros à esquerda até o próximo comprimento aceito (EAN: 8, 13 ou 14)
+    if v.completar_ate_padrao and v.regras.comprimentos and not _vazio(r.valor):
+        texto = _como_texto(r.valor)
+        alvo = next((n for n in sorted(v.regras.comprimentos) if n >= len(texto)), None)
+        if texto.isdigit() and alvo and alvo > len(texto):
+            r.valor = texto.zfill(alvo)
+            r.ajustes.append(f"{v.cabecalho} {texto} completado com zeros para {r.valor}")
 
     # 6. Casas decimais fixas
     if v.casas_fixas is not None and not _vazio(r.valor):
