@@ -87,8 +87,7 @@ def main() -> None:
 
     has_ui = settings.frontend_dist and (settings.frontend_dist / "index.html").is_file()
     if settings.open_browser and has_ui:
-        code = app.state.pairing.current_code
-        threading.Timer(1.5, webbrowser.open, args=(f"{url}/#codigo={code}",)).start()
+        threading.Timer(1.5, webbrowser.open, args=(f"{url}/",)).start()
 
     try:
         uvicorn.run(app, host=settings.host, port=settings.port, log_config=None)

@@ -76,9 +76,9 @@ jobs:
           if (-not $ok) { Get-Content exe.err -ErrorAction SilentlyContinue; Stop-Process -Id $p.Id -Force; throw "O executável não respondeu" }
           $html = Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing
           if ($html.Content -notmatch "Migra") { throw "Interface não encontrada no executável" }
-          $code = (Select-String -Path exe.log -Pattern "pareamento da Migra.*: ([A-Z0-9]{4})-([A-Z0-9]{4})").Matches[0]
-          $codigo = $code.Groups[1].Value + $code.Groups[2].Value
-          $token = (Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8765/api/pair -ContentType "application/json" -Body (@{ code = $codigo } | ConvertTo-Json)).token
+          # Acesso automático: a página do agente já traz o token.
+          if ($html.Content -notmatch '__MIX_TOKEN__="([^"]+)"') { throw "Página sem acesso automático" }
+          $token = $Matches[1]
           $hdr = @{ Authorization = "Bearer $token" }
           Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8765/api/sessions -Headers $hdr -ContentType "application/json" -Body '{"sistema":"syspdv"}' | Out-Null
           $lib = Invoke-RestMethod -Uri http://127.0.0.1:8765/api/template/library -Headers $hdr

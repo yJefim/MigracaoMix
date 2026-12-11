@@ -53,7 +53,7 @@ cd agent
 python -m venv .venv
 .venv\Scripts\activate            # Windows  (Linux/macOS: source .venv/bin/activate)
 pip install -r requirements-dev.txt
-python -m app                      # mostra o código de pareamento no console
+python -m app                      # abre a interface no navegador
 
 # 2. Interface (outro terminal)
 cd frontend
@@ -61,7 +61,7 @@ npm install
 npm run dev                        # http://localhost:5173
 ```
 
-Abra a interface e digite o código de pareamento exibido pelo agente.
+A interface servida pelo agente (http://127.0.0.1:8765) já entra direto, sem código. Pelo servidor de desenvolvimento do Vite o código de pareamento ainda é pedido.
 
 ### Interface servida pelo agente
 

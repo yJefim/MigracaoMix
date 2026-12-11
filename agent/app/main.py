@@ -10,7 +10,7 @@ from datetime import timedelta
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import connection as connection_routes
@@ -50,7 +50,6 @@ def create_app(settings: Settings | None = None, firebird: FirebirdService | Non
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings.temp_root.mkdir(parents=True, exist_ok=True)
         app.state.sessions.sweep_orphans()
-        _print_code(app.state.pairing.current_code)
         task = asyncio.create_task(_cleanup_loop(app.state.sessions, settings.cleanup_interval_seconds))
         try:
             yield
@@ -114,12 +113,27 @@ def _mount_frontend(app: FastAPI, settings: Settings) -> None:
         return
     app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
     index = dist / "index.html"
+    hosts_locais = {f"127.0.0.1:{settings.port}", f"localhost:{settings.port}"}
+
+    def pagina(request: Request):
+        """Entrega a interface já com acesso liberado (sem código de pareamento).
+
+        Só quando o endereço é o do próprio agente (127.0.0.1/localhost): outro site
+        não consegue ler esta página, e o Host impede truques de DNS apontando para cá.
+        """
+        if request.headers.get("host", "").lower() not in hosts_locais:
+            return FileResponse(index)
+        token = app.state.pairing.issue_token()
+        html = index.read_text(encoding="utf-8").replace(
+            "</head>", f'<script>window.__MIX_TOKEN__="{token}";</script></head>', 1
+        )
+        return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
     @app.get("/{path:path}", include_in_schema=False)
-    def spa(path: str):
+    def spa(path: str, request: Request):
         if path.startswith("api"):
             return JSONResponse({"detail": "Não encontrado."}, status_code=404)
         candidate = (dist / path).resolve()
-        if path and candidate.is_file() and dist.resolve() in candidate.parents:
+        if path and candidate.is_file() and dist.resolve() in candidate.parents and candidate != index.resolve():
             return FileResponse(candidate)
-        return FileResponse(index)
+        return pagina(request)

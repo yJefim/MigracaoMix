@@ -5,7 +5,7 @@
  * proxy do Vite em desenvolvimento). No modo hospedado, defina VITE_AGENT_URL
  * (ex.: http://127.0.0.1:8765).
  */
-import { useAppStore } from '../store/app';
+import { TOKEN_AUTOMATICO, useAppStore } from '../store/app';
 import type {
   ActiveConnection,
   CellValue,
@@ -63,8 +63,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   if (response.status === 401 && token) {
-    // Token expirou ou foi revogado: volta para a tela de pareamento.
-    useAppStore.getState().clearToken();
+    // Token expirou ou o agente foi reiniciado. Na página do próprio agente, recarregar
+    // traz um token novo; fora dele, volta para a tela de pareamento.
+    if (TOKEN_AUTOMATICO) window.location.reload();
+    else useAppStore.getState().clearToken();
   }
   if (!response.ok) {
     let detail = response.statusText;

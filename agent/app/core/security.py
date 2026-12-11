@@ -6,6 +6,10 @@ Fluxo:
 3. O agente devolve um token de acesso, que a interface envia em
    ``Authorization: Bearer <token>`` em todas as chamadas.
 
+Acesso automático: quando a interface é servida pelo próprio agente em
+127.0.0.1/localhost, o token é colocado na página (``issue_token``) e o código não é
+pedido. O código continua valendo só para interfaces hospedadas fora do agente.
+
 Depois de um pareamento bem-sucedido o código é trocado. Após um número máximo de
 tentativas erradas, o código também é trocado, para impedir tentativa e erro.
 """
@@ -66,6 +70,13 @@ class PairingManager:
             if self._failures >= self.max_attempts:
                 self._rotate_code()
             return None
+
+    def issue_token(self) -> str:
+        """Emite um token sem código (acesso automático pela página do próprio agente)."""
+        token = secrets.token_urlsafe(32)
+        with self._lock:
+            self._tokens[token] = _now() + self.token_ttl
+        return token
 
     def validate(self, token: str | None) -> bool:
         if not token:

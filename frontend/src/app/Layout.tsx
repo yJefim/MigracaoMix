@@ -4,7 +4,7 @@ import { IconLogout } from '@tabler/icons-react';
 import { NavLink as RouterLink, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAgentStatus } from '../features/session/hooks';
-import { useAppStore } from '../store/app';
+import { TOKEN_AUTOMATICO, useAppStore } from '../store/app';
 import { STEPS } from './steps';
 
 export function Layout() {
@@ -36,9 +36,11 @@ export function Layout() {
             <Badge color={status.isSuccess ? 'teal' : 'red'} variant="light">
               {status.isSuccess ? `Agente v${status.data.version}` : 'Agente indisponível'}
             </Badge>
+            {!TOKEN_AUTOMATICO && (
             <Button variant="subtle" size="xs" leftSection={<IconLogout size={16} />} onClick={disconnect}>
               Desparear
             </Button>
+            )}
           </Group>
         </Group>
       </AppShell.Header>
